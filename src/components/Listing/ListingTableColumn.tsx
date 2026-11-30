@@ -70,6 +70,18 @@ export const getListingColumns = () =>
       cell: ({ row }) => formatText(row.original.materialType),
     }),
 
+    columnHelper.accessor("isSaved",{
+      header: "Highest Bid",
+      cell:({row})=> <> &#x20A6; {formatNumber(formatDecimal(0))}</>
+
+    }),
+
+        columnHelper.accessor("archivedAt",{
+      header: "Bids",
+      cell:({row})=> <>0</>
+
+    }),
+
     columnHelper.accessor("estimatedTotal", {
       header: "Price",
 

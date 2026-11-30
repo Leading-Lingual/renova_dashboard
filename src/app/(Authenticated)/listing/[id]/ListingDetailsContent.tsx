@@ -24,6 +24,9 @@ import { getCartItems } from "@/actions/cart/cart.query";
 import { addToCartMutation } from "@/actions/cart/cart.mutation";
 import { toast } from "sonner";
 import Payment24RegularIcon from "@iconify-react/fluent/payment-24-regular";
+import { Input } from "@/components/ui/input";
+import { Field } from "@/components/ui/field";
+import Colon from "@iconify-react/keyline-icons/colon-sharp";
 
 type detail = { title: string; value: ReactNode };
 
@@ -259,27 +262,109 @@ const ListingDetailsContent = ({
                 </div>
               </div>
               {isMarketPlace ? (
-                <div className="flex w-full gap-4">
-                  <Button
-                    variant="outline"
-                    className="flex-1 h-12!"
-                    disabled={isInCart}
-                    onClick={() => handleAddTocart(data.id)}
-                  >
-                    <ShoppingCartOutlinedIcon />
-                    {isInCart ? "Added to cart" : "Add to cart"}
-                  </Button>
-                  <Button
-                    className="flex-1 h-12!"
-                    onClick={() => {
-                      setBuyNowItem(data);
-                      router.push("/checkout?how=buynow");
-                    }}
-                  >
-                    <Payment24RegularIcon />
-                    Buy Now
-                  </Button>
-                </div>
+                <>
+                  <div className="flex border rounded-[8px] py-2  flex-col gap-1.5">
+                    <div className="flex justify-center items-center text-center flex-col gap-1">
+                      <div className="flex gap-2 items-center">
+                        <p className="font-bold">Bidding</p>{" "}
+                        <Pill>Bidding Open</Pill>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="flex flex-col text-center items-center">
+                          <p className="text-s">2</p>
+                          <p className="text-s font-bold">Days</p>
+                        </div>
+                        <Colon className="size-6" />
+                        <div className="flex flex-col text-center items-center">
+                          <p className="text-s">12</p>
+                          <p className="text-s font-bold">Hours</p>
+                        </div>
+                        <Colon className="size-6" />
+
+                        <div className="flex flex-col text-center items-center">
+                          <p className="text-s">7</p>
+                          <p className="text-s font-bold">Minutes</p>
+                        </div>
+                        <Colon className="size-6" />
+                        <div className="flex flex-col text-center items-center">
+                          <p className="text-s">10</p>
+                          <p className="text-s font-bold">Seconds</p>
+                        </div>
+                      </div>
+                    </div>
+                    <hr className="py-1" />
+                    <div className="flex items-center justify-between p-4">
+                      <p className="font-bold">Bidding & Offers</p>{" "}
+                      <p className="text-brand-500">View All</p>
+                    </div>
+                    <div className="flex flex-col px-4 gap-3">
+                      <div className="flex justify-between items-center ">
+                        <div className="border-r flex flex-col flex-1">
+                          <p className="text-s">Current Highest Bid</p>
+                          <p className="font-bold">10,000</p>
+                        </div>
+                        <div className="flex flex-1 place-content-end ">
+                          <div className="flex flex-col">
+                            <p className="text-s">Number of Bid</p>
+                            <p className="font-bold ">4</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="pb-2 flex gap-3">
+                        <Field
+                          // data-invalid={fieldState.invalid}
+                          className="flex-1 "
+                        >
+                          <Input
+                            placeholder="Enter your bid amount"
+                            type="text"
+                            // {...field}
+                            // id={field.name}
+                            // aria-invalid={fieldState.invalid}
+                            // disabled={isSubmitting}
+                            className="h-11.25!"
+                          />
+
+                          {/* {fieldState.invalid && (
+                                                <FieldError errors={[fieldState.error]} />
+                                              )} */}
+                        </Field>
+                        <Button className="h-11.25!">Place a Bid</Button>
+                      </div>
+                    </div>
+                    <hr className="py-1" />
+                    <div className="flex flex-col px-4 py-2">
+                      <p className="text-sm font-bold">Note</p>
+                      <p className="text-s font-medium">
+                        You can bid more than once, and your highest bid will be
+                        considered. Your bid will be reviewed (accepted or
+                        rejected) by the seller. Or you can skip the bid process
+                        and buy at the listed price.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex w-full gap-4">
+                    <Button
+                      variant="outline"
+                      className="flex-1 h-12!"
+                      disabled={isInCart}
+                      onClick={() => handleAddTocart(data.id)}
+                    >
+                      <ShoppingCartOutlinedIcon />
+                      {isInCart ? "Added to cart" : "Add to cart"}
+                    </Button>
+                    <Button
+                      className="flex-1 h-12!"
+                      onClick={() => {
+                        setBuyNowItem(data);
+                        router.push("/checkout?how=buynow");
+                      }}
+                    >
+                      <Payment24RegularIcon />
+                      Buy Now
+                    </Button>
+                  </div>
+                </>
               ) : (
                 <Button
                   disabled={isAnyPending}

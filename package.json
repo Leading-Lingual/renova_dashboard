@@ -26,6 +26,7 @@
     "@iconify-react/hugeicons": "^1.0.13",
     "@iconify-react/ic": "^1.0.2",
     "@iconify-react/iconamoon": "^1.0.2",
+    "@iconify-react/keyline-icons": "gitlab:iconify-icons/react#keyline-icons",
     "@iconify-react/material-symbols": "^1.0.32",
     "@iconify-react/mdi": "^1.0.2",
     "@iconify-react/mi": "^1.0.2",
