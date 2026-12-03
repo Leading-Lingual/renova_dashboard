@@ -10,6 +10,7 @@ const AUTH_ROUTES = [
 const DEFAULT_AUTHENTICATED_ROUTE = "/home";
 const LOGIN_ROUTE = "/login";
 const LANDING_PAGE_ROUTE = "/"
+const HELP_AND_SUPPORT = "/help-and-support"
 
 function isAuthRoute(pathname: string) {
   return AUTH_ROUTES.some(
@@ -28,6 +29,7 @@ export function proxy(request: NextRequest) {
   const isAuthenticated = Boolean(accessToken);
   const isAuth = isAuthRoute(pathname);
   const landing_page = pathname === LANDING_PAGE_ROUTE
+  const isHelpAndSupport = pathname.startsWith(HELP_AND_SUPPORT)
 
   // User has an access token and tries to visit an auth page
   if (isAuthenticated && isAuth) {
@@ -37,7 +39,7 @@ export function proxy(request: NextRequest) {
   }
 
   // User has no access token and tries to access a protected route
-  if (!isAuthenticated && !isAuth && !landing_page) {
+  if (!isAuthenticated && !isAuth && !landing_page && !isHelpAndSupport) {
     // They still have a refresh token, so try refreshing their session
     if (refreshToken) {
       const refreshUrl = new URL("/api/refresh", request.url);
