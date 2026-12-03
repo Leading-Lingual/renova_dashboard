@@ -13,7 +13,7 @@ const linkGroups = [
   },
   {
     title: "Resources",
-    links: [{ title: "FAQs" }, { title: "Blog" }, { title: "Help Center" }],
+    links: [{ title: "FAQs", link: "/help-and-support/faqs" }, { title: "Blog",  link: "/help-and-support/articles"  }, { title: "Help Center",  link: "/help-and-support"  }],
   },
   {
     title: "Legal",
