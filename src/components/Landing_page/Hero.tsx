@@ -1,10 +1,10 @@
 import Image from "next/image";
-import phone from "../../../public/Phone.svg"
+import phone from "../../../public/Phone.svg";
 import LandingPageButton from "./LandingPageButton";
 
 export default function Hero() {
   return (
-    <section className="overflow-hidden bg-surface">
+    <section id="home" className="overflow-hidden bg-surface scroll-mt-20">
       <div className="mx-auto flex w-full max-w-340 items-center p-6  lg:p-15">
         <div className="grid w-full grid-cols-1 items-center gap-14 lg:hero-grid lg:justify-between">
           <div className="flex flex-col gap-10 lg:gap-15.75">
@@ -22,11 +22,10 @@ export default function Hero() {
                   Impact.
                 </h1>
                 <p className="max-w-157.5 text-base leading-6">
-                  Renova connects individuals, businesses, collectors,
-                  recyclers, NGOs, and sustainability partners in one digital
-                  ecosystem, transforming waste into value through seamless
-                  collection, trading, recycling, and measurable environmental
-                  impact.
+                  Renova Africa connects individuals, businesses, recyclers, NGOs, and
+                  sustainability partners in one digital ecosystem, transforming
+                  waste into value through seamless collection, trading,
+                  recycling, and measurable environmental impact.
                 </p>
               </div>
             </div>
@@ -34,18 +33,21 @@ export default function Hero() {
               <LandingPageButton href="/signup" className="flex-1">
                 Get Started
               </LandingPageButton>
-              <LandingPageButton href="#marketplace" variant="outline" className="flex-1">
+              <LandingPageButton
+                href="#marketplace"
+                variant="outline"
+                className="flex-1"
+              >
                 Explore Marketplace
               </LandingPageButton>
             </div>
           </div>
-              <Image
-                src={phone}
-                alt="Renova mobile application"
-                
-                className="h-125 lg:h-full w-full "
-                unoptimized
-              />
+          <Image
+            src={phone}
+            alt="Renova mobile application"
+            className="h-125 lg:h-full w-full "
+            unoptimized
+          />
         </div>
       </div>
     </section>

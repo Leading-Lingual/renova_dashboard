@@ -5,12 +5,12 @@ import lineDiagonal from "../../../public/Line.svg"
 const nodes = [
   { label: "Individuals", className: "left-1/2 top-0 -translate-x-1/2" },
   { label: "Buyers", className: "right-0 top-[8.9%]" },
-  { label: "Businesses", className: "right-[-1.5%] top-1/2 -translate-y-1/2" },
+  // { label: "Businesses", className: "right-[-1.5%] top-1/2 -translate-y-1/2" },
   { label: "Recyclers", className: "right-0 bottom-[8.9%]" },
-  { label: "Collectors", className: "left-1/2 bottom-0 -translate-x-1/2" },
+  { label: "NGO", className: "left-1/2 bottom-0 -translate-x-1/2" },
   { label: "Partners", className: "left-0 bottom-[8.9%]" },
-  { label: "NGO", className: "left-[-1.5%] top-1/2 -translate-y-1/2" },
-  { label: "Volunters", className: "left-0 top-[8.9%]" },
+  // { label: "NGO", className: "left-[-1.5%] top-1/2 -translate-y-1/2" },
+  { label: "Businesses", className: "left-0 top-[8.9%]" },
 ];
 
 function Participant({
@@ -36,7 +36,7 @@ export default function WhatIsRenova() {
   return (
     <section
       id="about"
-      className="relative min-h-155 overflow-hidden lg:p-20 bg-white"
+      className="relative min-h-155 scroll-mt-10 overflow-hidden bg-white lg:p-20"
     >
       <div className="absolute -left-48.5 -top-85 size-133.5">
         <div className="rounded-full size-133.5 bg-product-400/50"></div>
@@ -45,7 +45,7 @@ export default function WhatIsRenova() {
         <div className="relative z-1 w-full max-w-130.5">
           <div className="mb-1 flex w-fit items-center justify-center rounded-full bg-surface-subtle px-4 py-2">
             <span className="text-sm font-bold leading-normal text-product-700">
-              WHAT IS RENOVA
+              WHAT IS RENOVA AFRICA
             </span>
           </div>
           <div className="flex flex-col gap-4 text-ink">
@@ -53,9 +53,9 @@ export default function WhatIsRenova() {
               A complete circular economy ecosystem
             </h2>
             <p className="text-base leading-6">
-              Renova is more than a recycling platform. It&apos;s a digital
-              ecosystem where waste generators, businesses, collectors, buyers,
-              recyclers, NGOs, volunteers, and environmental partners
+              Renova Africa is more than a recycling platform. It&apos;s a digital
+              ecosystem where waste generators, businesses, buyers,
+              recyclers, NGOs, and environmental partners
               collaborate to recover resources, create economic opportunities,
               and drive environmental change.
             </p>
