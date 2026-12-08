@@ -11,7 +11,7 @@ const roles: Role[] = [
   {
     title: "Individuals",
     description:
-      "Turn recyclables into income. Source verified recyclable materials.",
+      "Turn recyclables into income or source verified recyclable materials.",
     features: [
       "List Waste",
       "Request pickup",
@@ -24,7 +24,7 @@ const roles: Role[] = [
   {
     title: "Businesses",
     description:
-      "Manage waste efficiently. connect with reliable buyers/seller.",
+      "Manage waste efficiently. Connect with reliable buyers/seller.",
     features: [
       "Bulk listings",
       "Bulk purchasing",
@@ -34,16 +34,16 @@ const roles: Role[] = [
       "Sustainability reporting",
     ],
   },
-  {
-    title: "Collectors",
-    description: "Find recyclable materials and earn from collection.",
-    features: [
-      "Pickup request",
-      "Route management",
-      "Earnings dashboard",
-      "Sustainability reporting",
-    ],
-  },
+  // {
+  //   title: "Collectors",
+  //   description: "Find recyclable materials and earn from collection.",
+  //   features: [
+  //     "Pickup request",
+  //     "Route management",
+  //     "Earnings dashboard",
+  //     "Sustainability reporting",
+  //   ],
+  // },
   {
     title: "NGOs",
     description: "Launch and manage sustainability initiatives.",
@@ -101,13 +101,13 @@ export default function BuiltForEveryRole() {
             </h2>
             <p className="text-base leading-6">
               Whether you&apos;re clearing out recyclables or sourcing them at scale,
-              Renova has a workflow built for you.Whichever role you play in the
-              circular economy, Renova gives you the tools to act.
+              Renova Africa has a workflow built for you. Whichever role you play in the
+              circular economy, Renova Africa gives you the tools to act.
             </p>
           </div>
         </div>
 
-        <div className="mt-18 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-18 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 ">
           {roles.map((role) => (
             <RoleCard key={role.title} {...role} />
           ))}

@@ -1,15 +1,15 @@
-import OutlineVerifiedIcon from '@iconify-react/ic/outline-verified';
-import MoneyIcon from '@iconify-react/mdi/money';
-import SecureOutlineIcon from '@iconify-react/mdi/secure-outline';
-import HandPackageOutlineIcon from '@iconify-react/material-symbols/hand-package-outline';
-import MapPinLineIcon from '@iconify-react/mingcute/map-pin-line';
-import EnergyProgramTimeUsedOutlineIcon from '@iconify-react/material-symbols/energy-program-time-used-outline';
+import OutlineVerifiedIcon from "@iconify-react/ic/outline-verified";
+import MoneyIcon from "@iconify-react/mdi/money";
+import SecureOutlineIcon from "@iconify-react/mdi/secure-outline";
+// import HandPackageOutlineIcon from "@iconify-react/material-symbols/hand-package-outline";
+import MapPinLineIcon from "@iconify-react/mingcute/map-pin-line";
+import EnergyProgramTimeUsedOutlineIcon from "@iconify-react/material-symbols/energy-program-time-used-outline";
 
 const benefits = [
   {
     title: "Verified Ecosystem",
     description:
-      "Every collector, buyer, and recycler is identity-verified before they can transact.",
+      "Every buyer, and recycler is identity-verified before they can transact.",
     icon: OutlineVerifiedIcon,
   },
   {
@@ -24,12 +24,12 @@ const benefits = [
       "Payments are held and released automatically once a pickup is confirmed.",
     icon: SecureOutlineIcon,
   },
-  {
-    title: "Convenient Collection",
-    description:
-      "Schedule a pickup in minutes and track your collector on the way",
-    icon: HandPackageOutlineIcon,
-  },
+  // {
+  //   title: "Convenient Collection",
+  //   description:
+  //     "Schedule a pickup in minutes and track your collector on the way",
+  //   icon: HandPackageOutlineIcon,
+  // },
   {
     title: "Real-Time Tracking",
     description:
@@ -51,16 +51,16 @@ export default function WhyRenova() {
         <div className="mx-auto flex w-full max-w-157.5 flex-col items-center gap-1 text-center">
           <div className="rounded-full bg-surface-subtle px-4 py-2">
             <span className="text-sm font-bold leading-normal text-product-700">
-              WHY RENOVA
+              WHY RENOVA AFRICA
             </span>
           </div>
 
           <div className="flex w-full flex-col items-center gap-4 text-ink">
             <h2 className="w-full text-section-title font-bold leading-normal tracking-section-title">
-              Why Choose Renova?
+              Why Choose Renova Africa?
             </h2>
             <p className="w-full text-base leading-6">
-              Why should you ever think of choosing Renova
+              Here is why people choose Renova Africa
             </p>
           </div>
         </div>

@@ -15,7 +15,7 @@ const steps = [
   {
     title: "Match and connect",
     description:
-      "Renova matches listings with the right collector or buyer based on price, material, and proximity.",
+      "Renova Africa matches listings with the right buyer based on price, material, and proximity.",
   },
   {
     title: "Collection and verification",
@@ -45,7 +45,7 @@ export default function HowItWorks() {
           </div>
           <div className="flex w-full flex-col items-center gap-4 text-ink">
             <h2 className="text-4xl font-bold leading-normal tracking-[-0.64px]">
-              How Renova Works
+              How Renova Africa Works
             </h2>
             <p className="text-base leading-6">
               Five steps take a material from your doorstep to a verified buyer

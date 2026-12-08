@@ -44,7 +44,7 @@ export default function Footer() {
 
             <p className="max-w-76.25 text-base leading-normal">
               A transparent marketplace connecting individuals, businesses,
-              collectors, buyers, and recyclers to a cleaner future.
+              buyers, and recyclers to a cleaner future.
             </p>
           </div>
 
@@ -74,7 +74,7 @@ export default function Footer() {
 
         <div className="mt-18 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-base leading-normal">
-            © 2026 Renova. All rights reserved.
+            © 2026 Renova Africa. All rights reserved.
           </p>
 
           <div className="flex items-center gap-6">
