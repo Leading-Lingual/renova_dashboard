@@ -199,7 +199,7 @@ const Security = () => {
                     className={`size-4 ${form.getValues("newPassword") ? (criteria.isValid ? "text-brand-400" : "text-danger-400") : "text-black-200 "} `}
                   />
                   <p
-                    className={`text-2s-medium  ${form.getValues("newPassword") ? (criteria.isValid ? "text-brand-500" : "text-danger-500") : "text-black-300"} `}
+                    className={`text-s  ${form.getValues("newPassword") ? (criteria.isValid ? "text-brand-500 font-semibold" : "text-danger-500 font-semibold") : "text-black-300"} `}
                   >
                     {criteria.description}
                   </p>

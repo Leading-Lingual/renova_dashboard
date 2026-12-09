@@ -82,7 +82,7 @@ const ForgetPassword = () => {
   function onCodeSubmit(data: z.infer<typeof verifyEmailSchema>) {
     verifyCode(data, {
       onSuccess(data) {
-        toast.success("Otp verified");
+        toast.success("OTP verified");
         setToken(data.resetToken)
         router.push(`/reset-password`);
       },
@@ -125,6 +125,7 @@ const ForgetPassword = () => {
             <form
               className="flex flex-col gap-6"
               onSubmit={form.handleSubmit(onSubmit)}
+              noValidate
             >
               <Controller
                 control={form.control}
@@ -147,6 +148,7 @@ const ForgetPassword = () => {
                         aria-invalid={fieldState.invalid}
                         type="email"
                         placeholder="Enter your email address"
+                      
                       />
                     </InputGroup>
                     {fieldState.invalid && (
