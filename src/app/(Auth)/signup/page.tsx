@@ -82,7 +82,8 @@ const SignupPage = () => {
       {
         onSuccess: (data) => {
           toast.success(data.message);
-          otpForm.setValue("email", signupData.email);
+          otpForm.reset({ email: signupData.email, otp: "" });
+          startCountdown();
           setStage(EMAIL_VERIFICATION);
           signupform.reset();
         },
@@ -144,7 +145,12 @@ const SignupPage = () => {
               <p className="text-black">or</p>
               <hr className="bg-black-100 w-full h-0.5 border-none" />
             </div>
-            <form className="flex flex-col gap-6">
+            <form
+              id="signup-form"
+              onSubmit={signupform.handleSubmit(onSubmit)}
+              noValidate
+              className="flex flex-col gap-6"
+            >
               <Controller
                 control={signupform.control}
                 name="email"
@@ -263,7 +269,7 @@ const SignupPage = () => {
                         className={`size-4  ${signupform.getValues("password") ? (criteria.isValid ? "text-brand-400" : "text-danger-400") : "text-black-200 "} `}
                       />
                       <p
-                        className={`text-2s-medium  ${signupform.getValues("password") ? (criteria.isValid ? "text-brand-500" : "text-danger-500") : "text-black-300"} `}
+                        className={`text-s ${signupform.getValues("password") ? (criteria.isValid ? "text-brand-500 font-semibold" : "text-danger-500 font-semibold") : "text-black-300"} `}
                       >
                         {criteria.description}
                       </p>
@@ -323,7 +329,7 @@ const SignupPage = () => {
               )}
             />
             <div className="text-m-medium gap-1 flex items-center m-auto">
-              <p>Didn’t recieve a code</p>
+              <p>Didn’t receive a code</p>
               <Button
                 size="fit"
                 variant={"ghost"}
@@ -351,65 +357,72 @@ const SignupPage = () => {
               and start turning recyclables into real rewards. Every item you
               recycle brings you one step closer to earning more."
     >
-      <div className="flex bg-white md:rounded-2xl justify-center-safe md:px-18.75 md:py-[92.5px] w-full gap-6 md:gap-11 flex-col h-full overflow-auto no-scrollbar">
-        <div className="flex flex-col gap-6">
-          <FormHeader
-            title={isInitialStage ? "Create Account" : "OTP Verification"}
-            subtitle={
-              isInitialStage
-                ? "Sign up to join the future of smarter recycling"
-                : `We sent a 6-digit verification code to ${otpForm.getValues("email")}. Please enter the code below.`
-            }
-          />
-          {renderBasedOnStage()}
-        </div>
-        <div className="flex flex-col gap-4 items-center text-black-500">
-          <Button
-            disabled={
-              isLoadingSignUp || isLoadingVerification || isGoogleAuthenticating
-            }
-            className="text-white w-full h-14"
-            onClick={
-              isInitialStage
-                ? signupform.handleSubmit(onSubmit)
-                : otpForm.handleSubmit(onCodeSubmit)
-            }
-          >
-            {(isLoadingSignUp || isLoadingVerification) && (
-              <Loader2 className="animate-spin" />
-            )}
-            {isInitialStage ? "Create Account" : "Submit OTP"}
-          </Button>
-          <div className="text-m-medium gap-1 flex items-center">
-            <p>
-              {isInitialStage
-                ? "Already have an account?"
-                : "Noticed a typo in your Email"}
-            </p>
-            {isInitialStage ? (
-              <Link href={"/login"} className="text-brand-500 text-m-bold">
-                Log In
-              </Link>
-            ) : (
-              <Button
-                size="fit"
-                variant="ghost"
-                onClick={() => setStage(INITIAL)}
-                className="cursor-pointer"
-              >
-                <p className="text-brand-500! text-m-bold!">
-                  Edit Email Address
-                </p>
-              </Button>
+      <div className="h-full w-full flex overflow-hidden bg-white md:rounded-2xl">
+        <div className="flex h-full w-full flex-col md:overflow-y-auto justify-center-safe gap-6 md:gap-11 md:px-18.75 md:py-[92.5px]">
+          <div className="flex flex-col gap-6 w-full">
+            <FormHeader
+              title={isInitialStage ? "Create Account" : "OTP Verification"}
+              subtitle={
+                isInitialStage
+                  ? "Sign up to join the future of smarter recycling"
+                  : `We sent a 6-digit verification code to ${otpForm.getValues("email")}. Please enter the code below.`
+              }
+            />
+            {renderBasedOnStage()}
+          </div>
+          <div className="flex flex-col gap-4 items-center text-black-500">
+            <Button
+              form={isInitialStage ? "signup-form" : undefined}
+              type={isInitialStage ? "submit" : "button"}
+              disabled={
+                isLoadingSignUp ||
+                isLoadingVerification ||
+                isGoogleAuthenticating
+              }
+              className="text-white w-full h-14"
+              onClick={
+                !isInitialStage ? otpForm.handleSubmit(onCodeSubmit) : undefined
+              }
+            >
+              {(isLoadingSignUp || isLoadingVerification) && (
+                <Loader2 className="animate-spin" />
+              )}
+              {isInitialStage ? "Create Account" : "Submit OTP"}
+            </Button>
+            <div className="text-m-medium gap-1 flex items-center">
+              <p>
+                {isInitialStage
+                  ? "Already have an account?"
+                  : "Noticed a typo in your Email"}
+              </p>
+              {isInitialStage ? (
+                <Link href={"/login"} className="text-brand-500 text-m-bold">
+                  Log In
+                </Link>
+              ) : (
+                <Button
+                  size="fit"
+                  variant="ghost"
+                  onClick={() => {
+                    otpForm.reset({ email: "", otp: "" });
+                    setStage(INITIAL);
+                  }}
+                  className="cursor-pointer"
+                >
+                  <p className="text-brand-500! text-m-bold!">
+                    Edit Email Address
+                  </p>
+                </Button>
+              )}
+            </div>
+            {isInitialStage && (
+              <p className="text-m-medium">
+                By submitting, you have agreed to our{" "}
+                <span className="text-brand-500 ">Privacy Policy</span> and{" "}
+                <span className="text-brand-500 ">Terms</span>
+              </p>
             )}
           </div>
-          {isInitialStage && (
-            <p className="text-m-medium">
-              By submitting, you have agreed to our{" "}
-              <span className="text-brand-500 ">Privacy Policy</span> and{" "}
-              <span className="text-brand-500 ">Terms</span>
-            </p>
-          )}
         </div>
       </div>
     </AuthWrapper>

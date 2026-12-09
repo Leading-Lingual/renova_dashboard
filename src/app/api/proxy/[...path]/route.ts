@@ -51,6 +51,21 @@ async function handler(
     cache: "no-store",
   });
 
+  const isRegisterRequest =
+    request.method === "POST" && path.join("/") === "v1/auth/register";
+  const registerErrorData = isRegisterRequest && !response.ok
+    ? ((await response.clone().json().catch(() => null)) as {
+        message?: string;
+      } | null)
+    : null;
+  const responseBody =
+    registerErrorData?.message === "An account already exists for this email"
+      ? JSON.stringify({
+          // ...registerErrorData,
+          message: "Failed to create account, try again",
+        })
+      : response.body;
+
   const isPasswordChange = path.join("/") === "v1/auth/password/change";
   const data = isPasswordChange
     ? ((await response
@@ -70,7 +85,7 @@ async function handler(
   responseHeaders.delete("content-length");
   responseHeaders.delete("transfer-encoding");
 
-  const nextResponse = new NextResponse(response.body, {
+  const nextResponse = new NextResponse(responseBody, {
     status: response.status,
     statusText: response.statusText,
     headers: responseHeaders,

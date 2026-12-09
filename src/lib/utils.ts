@@ -6,12 +6,12 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export const passwordCriteria = [
-  { regex: /[A-Z]/, description: "At Least one UPPERCASE character (A-Z)" },
+  { regex: /[A-Z]/, description: "At Least one uppercase character (A-Z)" },
   { regex: /[a-z]/, description: "At Least one lowercase character (a-z)" },
   { regex: /[0-9]/, description: "At Least one numeric character (0-9)" },
   {
     regex: /[!@#$%^&*(),.?":{}|<>]/,
-    description: "At Least one special character (@,$,!,%,*,#,_,?,or-)",
+    description: "At Least one special character (@, $, !, %, *, #, _, ?, or -)",
   },
   { regex: /.{8,}/, description: "At Least 8 characters" },
 ];

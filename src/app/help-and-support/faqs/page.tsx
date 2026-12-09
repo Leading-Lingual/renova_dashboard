@@ -22,7 +22,7 @@ const FAQPage = () => {
         {
           question:
             "What happens if my payment fails but my account is debited?",
-          answer: "If debited on failed transaction you would recieve a refund within 24 to 48 hrs, if this doesn't happen please contact support.",
+          answer: "If debited on failed transaction you would receive a refund within 24 to 48 hrs, if this doesn't happen please contact support.",
         },
         {
           question: "Are there transaction or withdrawal fees?",
