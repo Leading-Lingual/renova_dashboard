@@ -31,7 +31,7 @@ const OnboardingPage = () => {
       fullName: data?.fullName || "",
       phoneNumber: "",
       location: {
-        country: "",
+        country: "Nigeria",
         state: "",
         city: undefined,
         formattedAddress: "",
@@ -62,11 +62,11 @@ const OnboardingPage = () => {
   const handleSubmit = (data: OnboardingFormValues) => {
     completeOnboarding(data, {
       onSuccess: () => {
-        toast.success("onboarding completed");
+        toast.success("Onboarding completed");
         router.push("/home");
       },
       onError: (error) => {
-        toast.error(error.message ? error.message : "failed to onboarding completed");
+        toast.error(error.message ? error.message : "Failed to onboarding completed");
       },
     });
   };
