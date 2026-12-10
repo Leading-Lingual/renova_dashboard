@@ -19,7 +19,7 @@ const Overview = ({
     {
       icon: PersonDroppingTrashIntoWheelieBinIcon,
       title: "Total Waste Recovered",
-      value: `${totalWasteRecovered ? formatDecimal(totalWasteRecovered) : 0}KG`,
+      value: `${totalWasteRecovered ? formatDecimal(totalWasteRecovered) : 0} KG`,
       increase: 0,
     },
     {
