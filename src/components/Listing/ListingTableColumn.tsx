@@ -46,8 +46,7 @@ export const getListingColumns = () =>
               </p>
 
               <p className="text-s">
-                {formatDecimal(item.quantityKg)}
-                {item.unit ?? "KG"}
+                {formatDecimal(item.quantityKg)} {item.unit ?? "KG"}
               </p>
 
               <div className="flex items-center gap-1 text-s">
@@ -80,13 +79,13 @@ export const getListingColumns = () =>
           <div className="flex flex-col gap-1">
             <p className="text-m-bold">
               {/* {item.currency}  */}
-              &#x20A6;
+              &#x20A6;{" "}
               {formatNumber(formatDecimal(item.estimatedTotal))}
             </p>
 
             <p className="text-s">
               {/* {item.currency} */}
-              &#x20A6;
+              &#x20A6;{" "}
               {item.pricePerKg
                 ? formatNumber(formatDecimal(item.pricePerKg))
                 : ""}{" "}

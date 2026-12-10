@@ -64,7 +64,7 @@ const MarkertPlaceCard = ({ listing }: { listing: Listing }) => {
         </div>
         <div className="flex justify-between items-center">
           <p className="md:font-bold text-2s-medium md:text-s">
-            &#x20A6;{formatNumber(formatDecimal(listing.pricePerKg))} Per KG
+            &#x20A6; {formatNumber(formatDecimal(listing.pricePerKg))} Per KG
           </p>
           <p className="text-2s-medium font-normal md:text-s">
             {formatDecimal(listing.quantityKg)} KG

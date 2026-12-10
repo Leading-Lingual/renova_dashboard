@@ -23,10 +23,10 @@ const OrderSummary = ({
   const detailsId = useId();
   const router = useRouter();
 
-  const listings = cartListing?.items
+  const listings = cartListing?.items;
 
-  const total = cartListing?.summary.subtotal
-  const serviceCharge = cartListing?.summary.serviceFee
+  const total = cartListing?.summary.subtotal;
+  const serviceCharge = cartListing?.summary.serviceFee;
   const grandTotal = cartListing?.summary.total;
   const formatAmount = (amount: number) => formatNumber(formatDecimal(amount));
   const breakDown = [
@@ -85,7 +85,10 @@ const OrderSummary = ({
               <>
                 <div className="flex flex-col gap-2">
                   {listings?.map((item, index) => (
-                    <div key={item.listingId} className="flex flex-col gap-2 w-full">
+                    <div
+                      key={item.listingId}
+                      className="flex flex-col gap-2 w-full"
+                    >
                       <div className="flex flex-col gap-1 w-full">
                         <div className="flex justify-between items-center">
                           <p className="text-s font-bold">Seller</p>
@@ -148,7 +151,7 @@ const OrderSummary = ({
                             </div>
 
                             <p className="text-s">
-                              {formatDecimal(item.quantityKg)}
+                              {formatDecimal(item.quantityKg)}{" "}
                               {item.unit ?? "KG"}
                             </p>
                           </div>
@@ -194,7 +197,9 @@ const OrderSummary = ({
         </div>
         {(showProceed || !isCheckout) && (
           <Button
-            onClick={() => (isCheckout ? onProceed?.() : router.push("/checkout?how=cart"))}
+            onClick={() =>
+              isCheckout ? onProceed?.() : router.push("/checkout?how=cart")
+            }
             className="h-12"
           >
             {isCheckout ? "Continue to Payment" : "Continue to Checkout"}

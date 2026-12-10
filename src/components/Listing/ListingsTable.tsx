@@ -70,23 +70,22 @@ const ListingTable = ({ listings, isFetching }: ListingTableProps) => {
                   <div className="flex justify-between">
                     <p className="text-s font-bold">
                       {/* {item.currency}  */}
-                      &#x20A6;
+                      &#x20A6;{" "}
                       {formatNumber(formatDecimal(item.estimatedTotal))}
                     </p>
 
                     <p className="text-2s-medium font-normal">
                       {/* {item.currency} */}
-                      &#x20A6;
+                      &#x20A6;{" "}
                       {item.pricePerKg
                         ? formatNumber(formatDecimal(item.pricePerKg))
-                        : ""}
+                        : ""}{" "}
                       Per {item.unit}
                     </p>
                   </div>
 
                   <p className="text-s">
-                    {formatDecimal(item.quantityKg)}
-                    {item.unit ?? "KG"}
+                    {formatDecimal(item.quantityKg)} {item.unit ?? "KG"}
                   </p>
                 </div>
               </Link>

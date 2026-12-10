@@ -34,7 +34,7 @@ const OrderDetailCard = ({
       subtitle={dayjs(orderedAt).format("MMMM Do, YYYY")}
       headingDetail={
         <p className="text-sm md:text-xl font-bold">
-          &#x20A6;
+          &#x20A6;{" "}
           {formatNumber(formatDecimal(OrderTotal ?? ""))}
         </p>
       }
@@ -55,7 +55,7 @@ const OrderDetailCard = ({
               <p className="truncate ">{detail.materialName}</p>
               <p className="hidden md:flex">Order ID: {detail.listingId}</p>
               <p className="">
-                &#x20A6;
+                &#x20A6;{" "}
                 {formatNumber(formatDecimal(detail.estimatedTotal ?? ""))}
               </p>
             </div>

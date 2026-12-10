@@ -56,7 +56,7 @@ const OrdersCard = ({ order }: { order?: Order }) => {
           </div>
           <div className="text-s md:text-base font-medium flex justify-between md:justify-start gap-6.25">
             <p className="font-bold md:font-normal">
-              &#x20A6;
+              &#x20A6;{" "}
               {formatNumber(
                 formatDecimal(order?.items?.[0].estimatedTotal ?? ""),
               )}
