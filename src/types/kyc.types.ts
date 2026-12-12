@@ -1,7 +1,3 @@
-import { z } from "zod";
-import { kycSubmissionSchema } from "@/validations/kyc.validation";
-
-export type KycSubmissionFormValues = z.infer<typeof kycSubmissionSchema>;
 export type KycSubmission =
   | { nin: string }
   | { rcNumber: string; companyName: string };

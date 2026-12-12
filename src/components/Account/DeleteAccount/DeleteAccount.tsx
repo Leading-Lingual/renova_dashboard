@@ -21,19 +21,19 @@ import { deleteAccountSchema } from "@/validations/auth.validation";
 import { AccountDeletionType } from "@/types/user.type";
 import { useMutation } from "@tanstack/react-query";
 import { deleteAccountMutation } from "@/actions/user/user.mutation";
-import { logoutMutation } from "@/actions/auth/auth.mutation";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTransition } from "react";
 
 const DeleteAccount = () => {
   const { data, isPending: checking } = useQuery(getDeletionCheck);
   const { mutate: deleteAccount, isPending: deleting } = useMutation(
     deleteAccountMutation,
   );
-  const { mutateAsync: logout } = useMutation(logoutMutation);
   const queryClient = useQueryClient();
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   // const [passwordInputType, setPasswordInputType] = useState<
   //   "text" | "password"
@@ -50,18 +50,13 @@ const DeleteAccount = () => {
 
   const handleSubmit = (payload: AccountDeletionType) => {
     deleteAccount(payload, {
-      onSuccess: async (result) => {
+      onSuccess: (result) => {
+        startTransition(async () => {
+          await fetch("/api/session/clear", { method: "POST" });
+        });
         toast.success(result.message || "Account deleted");
-        try {
-          await logout();
-        } catch (error) {
-          toast.error(
-            error instanceof Error ? error.message : "Unable to log out",
-          );
-          return;
-        }
         queryClient.clear();
-        router.replace("/login");
+        router.replace("/signup");
         router.refresh();
       },
       onError: (error) =>
@@ -129,7 +124,7 @@ const DeleteAccount = () => {
                     htmlFor={field.name}
                     className="text-m-medium text-brand-800"
                   >
-                    Fullname
+                    Full name
                   </FieldLabel>
 
                   <InputGroup className="h-14">
@@ -142,7 +137,7 @@ const DeleteAccount = () => {
                       aria-invalid={fieldState.invalid}
                       type="text"
                       placeholder="Enter your name"
-                      disabled={!data?.canDelete || deleting}
+                      disabled={!data?.canDelete || deleting || isPending}
                     />
                   </InputGroup>
                   {fieldState.invalid && (
@@ -173,7 +168,7 @@ const DeleteAccount = () => {
                       aria-invalid={fieldState.invalid}
                       type={"password"}
                       placeholder="********"
-                      disabled={!data?.canDelete || deleting}
+                      disabled={!data?.canDelete || deleting || isPending}
                     />
                     {/* <InputGroupAddon align="inline-end">
                       <PasswordToggle
@@ -203,7 +198,7 @@ const DeleteAccount = () => {
                       onCheckedChange={(checked) =>
                         field.onChange(checked === true)
                       }
-                      disabled={!data?.canDelete || deleting}
+                      disabled={!data?.canDelete || deleting || isPending}
                       className="size-8 border-black-100 rounded-md"
                       aria-invalid={fieldState.invalid}
                     />
@@ -222,10 +217,10 @@ const DeleteAccount = () => {
         </div>
         <Button
           type="submit"
-          disabled={!data?.canDelete || deleting}
+          disabled={!data?.canDelete || deleting || isPending}
           className="h-14 m-auto w-full max-w-xl bg-danger-500 hover:bg-danger-400"
         >
-          {deleting && <Loader2 className="animate-spin" />}
+          {(deleting || isPending) && <Loader2 className="animate-spin" />}
           Delete Account
         </Button>
       </form>
