@@ -7,12 +7,10 @@ import LandingPageButton from "./LandingPageButton";
 import { useQuery } from "@tanstack/react-query";
 import { getUserProfile } from "@/actions/user/user.query";
 import { Loader2, Menu, X } from "lucide-react";
-import { useWindowSize } from "@/hooks/useWindowSize";
 import { useEffect, useRef, useState } from "react";
 
 export default function Nav() {
   const { data, isLoading } = useQuery(getUserProfile);
-  const { isMobile } = useWindowSize();
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -60,7 +58,7 @@ export default function Nav() {
               Recyclables
             </Link>
           </div>
-          {isMobile ? (
+          <div className="md:hidden">
             <button
               type="button"
               onClick={() => setMenuOpen((open) => !open)}
@@ -71,7 +69,9 @@ export default function Nav() {
             >
               {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
             </button>
-          ) : isLoading ? <Loader2 className="animate-spin text-product"/> : data ? (
+          </div>
+          <div className="hidden md:flex md:items-center">
+          {isLoading ? <Loader2 className="animate-spin text-product"/> : data ? (
             <LandingPageButton href="/home" size="compact">
               Dashboard
             </LandingPageButton>
@@ -85,8 +85,9 @@ export default function Nav() {
               </LandingPageButton>
             </div>
           )}
+          </div>
         </nav>
-        {isMobile && menuOpen && (
+        {menuOpen && (
           <div id="landing-mobile-menu" className="absolute left-0 right-0 top-full z-50 flex flex-col gap-4 border-t border-black-50 bg-white px-6 py-5 shadow-lg sm:px-10 md:hidden">
             <Link href="#top" onClick={closeMenu} className="font-bold tracking-button">
               Home
