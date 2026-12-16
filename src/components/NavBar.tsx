@@ -13,13 +13,18 @@ import Link from "next/link";
 import { getCartItems } from "@/actions/cart/cart.query";
 import Notification from "./Notification/Notification";
 import Image from "next/image";
+import { ACTIVITIES } from "@/types/user.type";
 
 const NavBar = () => {
   const { isOpen, setIsOpen } = useSidebar();
   const { data, isPending: isUserLoading } = useQuery(getUserProfile);
+  const canBuy = data?.activities?.includes(ACTIVITIES.BUY) ?? false;
   const { isMobile } = useWindowSize();
   const showNavBar = useShowNavBar();
-  const { data: cartData, isLoading } = useQuery(getCartItems);
+  const { data: cartData, isLoading } = useQuery({
+    ...getCartItems,
+    enabled: canBuy,
+  });
 
   return !isMobile || showNavBar ? (
     <nav className="border-b border-b-black-50 py-4 w-full flex justify-between items-center px-6 md:px-8">
@@ -42,16 +47,18 @@ const NavBar = () => {
       </div>
       <div className="flex gap-6 md:gap-7">
         <SearchCategory />
-        <Link href="/cart" className="relative">
-          {cartData?.items.length !== 0 && !isLoading && (
-            <div className="absolute rounded-full size-5 bg-danger-500 flex -right-1 -top-1">
-              <p className="text-white m-auto text-2s-medium">{cartData?.items.length}</p>
+        {canBuy && (
+          <Link href="/cart" className="relative">
+            {cartData && cartData.items.length > 0 && !isLoading && (
+              <div className="absolute rounded-full size-5 bg-danger-500 flex -right-1 -top-1">
+                <p className="text-white m-auto text-2s-medium">{cartData.items.length}</p>
+              </div>
+            )}
+            <div className="rounded-full size-8 md:size-10 bg-black-50 flex">
+              <Cart className="m-auto size-4 md:size-6 text-black-500" />
             </div>
-          )}
-          <div className="rounded-full size-8 md:size-10 bg-black-50 flex">
-            <Cart className="m-auto size-4 md:size-6 text-black-500" />
-          </div>
-        </Link>
+          </Link>
+        )}
         <Notification />
         <div className="hidden md:flex gap-3 items-center">
           {isUserLoading ? (
