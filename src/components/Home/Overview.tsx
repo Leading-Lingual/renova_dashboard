@@ -4,7 +4,7 @@ import Pickup02Icon from "@iconify-react/hugeicons/pickup-02";
 import PersonDroppingTrashIntoWheelieBinIcon from "@iconify-react/pinhead/person-dropping-trash-into-wheelie-bin";
 import OverviewCard from "./OverviewCard";
 import Heading from "../Heading";
-import { formatDecimal, formatNumber } from "@/lib/utils";
+import { formatAmount, formatDecimal } from "@/lib/utils";
 
 const Overview = ({
   totalWasteRecovered,
@@ -25,7 +25,7 @@ const Overview = ({
     {
       icon: MoneyIcon,
       title: "Total Value",
-      value: `₦ ${totalValue ? formatNumber(formatDecimal(totalValue)) : 0}`,
+      value: `₦ ${totalValue ? formatAmount(totalValue) : 0}`,
       increase: 0,
     },
     {

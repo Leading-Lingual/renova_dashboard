@@ -5,7 +5,7 @@ import { statusVariant } from "@/components/Listing/ListingTableColumn";
 import Pill from "@/components/Pill";
 import { Button } from "@/components/ui/button";
 import { useWindowSize } from "@/hooks/useWindowSize";
-import { formatDecimal, formatText } from "@/lib/utils";
+import { formatAmount, formatDecimal, formatText } from "@/lib/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, X } from "lucide-react";
 import Image from "next/image";
@@ -71,17 +71,17 @@ const ListingDetailsContent = ({
       value: (
         <div className="flex flex-col gap-1 text-end">
           <p className="text-m-bold">
-            &#x20A6; {formatDecimal(data?.estimatedTotal ?? "")}
+            &#x20A6; {formatAmount(data?.estimatedTotal ?? "")}
           </p>
           <p className="text-s">
-            {formatDecimal(data?.pricePerKg ?? "")} per KG
+            {formatAmount(data?.pricePerKg ?? "")} per KG
           </p>
         </div>
       ),
     },
     {
       title: "Quantity",
-      value: formatDecimal(data?.quantityKg ?? ""),
+      value: `${formatDecimal(data?.quantityKg ?? "")} KG`,
     },
     {
       title: "Listed on",

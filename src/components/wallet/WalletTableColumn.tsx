@@ -1,6 +1,6 @@
 import { createColumnHelper, TableFeatures } from "@tanstack/react-table";
 import dayjs from "dayjs";
-import { formatDecimal, formatNumber, formatText } from "@/lib/utils";
+import { formatAmount, formatText } from "@/lib/utils";
 import Pill from "../Pill";
 import { Button } from "../ui/button";
 import { Transaction, TransactionEntityTypes } from "@/types/wallet.types";
@@ -29,7 +29,7 @@ export const getWalletTransactionColumns = (
       header: "Amount",
       cell: ({ row }) => {
         const amount = row.original.amount;
-        return <p className="">{`₦ ${formatNumber(formatDecimal(amount))}`}</p>;
+        return <p className="">{`₦ ${formatAmount(amount)}`}</p>;
       },
     }),
     columnHelper.accessor("createdAt", {
