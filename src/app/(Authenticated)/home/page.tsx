@@ -14,6 +14,32 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getWalletQuery } from "@/actions/wallet/wallet.query";
 import { formatDecimal, formatNumber } from "@/lib/utils";
+import { ACTIVITIES } from "@/types/user.type";
+
+const ENVIRONMENTAL_ACTIVITIES: string[] = [
+  ACTIVITIES.RUN_ENVIRONMENTAL_CAMPAIGNS,
+  ACTIVITIES.ORGANIZE_COLLECTION_DRIVES,
+  ACTIVITIES.MANAGE_COMMUNITY_OUTREACH,
+  ACTIVITIES.PARTNER_WITH_RECYCLERS,
+];
+
+const getPermissionSubtitle = (activities: string[] = []) => {
+  const permissions: string[] = [];
+
+  if (activities.includes(ACTIVITIES.SELL)) permissions.push("listings", "sales");
+  if (activities.includes(ACTIVITIES.BUY)) permissions.push("purchases");
+  if (activities.includes(ACTIVITIES.PROCESS_RECYCLE)) permissions.push("recycling activities");
+  if (
+    activities.some((activity) => ENVIRONMENTAL_ACTIVITIES.includes(activity))
+  ) {
+    permissions.push("environmental initiatives");
+  }
+
+  if (permissions.length === 0) return "View your account activity and impact";
+  if (permissions.length === 1) return `Manage your ${permissions[0]}`;
+  if (permissions.length === 2) return `Manage your ${permissions[0]} and ${permissions[1]}`;
+  return `Manage your ${permissions.slice(0, -1).join(", ")}, and ${permissions[permissions.length - 1]}`;
+};
 
 export default function Home() {
   const [isBalanceVisible, setIsBalanceVisible] = useState(true);
@@ -45,7 +71,7 @@ export default function Home() {
               {accountType?.toLocaleLowerCase()}
             </p>
             <p className="text-s font-normal">
-              Manage your listings, sales, purchases and collections.{" "}
+              {getPermissionSubtitle(activities)}
             </p>
           </div>
           {accountType !== "NGO" && (
