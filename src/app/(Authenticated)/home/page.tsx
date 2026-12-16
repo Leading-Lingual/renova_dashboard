@@ -13,7 +13,7 @@ import HomeEmptyState from "@/components/Home/HomeEmptyState";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { getWalletQuery } from "@/actions/wallet/wallet.query";
-import { formatDecimal, formatNumber } from "@/lib/utils";
+import { formatAmount } from "@/lib/utils";
 import { ACTIVITIES } from "@/types/user.type";
 
 const ENVIRONMENTAL_ACTIVITIES: string[] = [
@@ -94,7 +94,7 @@ export default function Home() {
               <div className="flex gap-6 items-center">
                 <p className="">
                   {isBalanceVisible
-                    ? `₦ ${formatNumber(formatDecimal(walletData?.available ?? 0))}`
+                    ? `₦ ${formatAmount(walletData?.available ?? 0)}`
                     : "₦ ••••••"}
                 </p>
                 <button

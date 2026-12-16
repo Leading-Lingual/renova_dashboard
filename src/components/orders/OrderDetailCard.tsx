@@ -1,6 +1,6 @@
 import { CartListing } from "@/types/cart.types";
 import SectionCard from "../SectionCard";
-import { formatDecimal, formatNumber } from "@/lib/utils";
+import { formatAmount, formatDecimal } from "@/lib/utils";
 import dayjs from "dayjs";
 // import { Button } from "../ui/button";
 import Image from "next/image";
@@ -35,7 +35,7 @@ const OrderDetailCard = ({
       headingDetail={
         <p className="text-sm md:text-xl font-bold">
           &#x20A6;{" "}
-          {formatNumber(formatDecimal(OrderTotal ?? ""))}
+          {formatAmount(OrderTotal ?? "")}
         </p>
       }
     >
@@ -56,7 +56,7 @@ const OrderDetailCard = ({
               <p className="hidden md:flex">Order ID: {detail.listingId}</p>
               <p className="">
                 &#x20A6;{" "}
-                {formatNumber(formatDecimal(detail.estimatedTotal ?? ""))}
+                {formatAmount(detail.estimatedTotal ?? "")}
               </p>
             </div>
 

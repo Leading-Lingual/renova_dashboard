@@ -1,4 +1,4 @@
-import { formatDecimal, formatNumber } from "@/lib/utils";
+import { formatAmount } from "@/lib/utils";
 import Image, { StaticImageData } from "next/image";
 
 const RecentActivitiesCard = ({
@@ -36,7 +36,7 @@ const RecentActivitiesCard = ({
       <p
         className={`text-s font-bold ${isBuying ? "text-danger-600" : "text-brand-600"}`}
       >
-       &#x20A6; {formatNumber(formatDecimal(amount))}
+       &#x20A6; {formatAmount(amount)}
       </p>
     </div>
   );

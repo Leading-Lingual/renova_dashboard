@@ -15,7 +15,7 @@ import { getListingColumns, statusVariant } from "./ListingTableColumn";
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import Pill from "../Pill";
-import { formatDecimal, formatNumber, formatText } from "@/lib/utils";
+import { formatAmount, formatDecimal, formatText } from "@/lib/utils";
 import Link from "next/link";
 import ActionsDropdown from "./ActionsDropdown";
 
@@ -71,14 +71,14 @@ const ListingTable = ({ listings, isFetching }: ListingTableProps) => {
                     <p className="text-s font-bold">
                       {/* {item.currency}  */}
                       &#x20A6;{" "}
-                      {formatNumber(formatDecimal(item.estimatedTotal))}
+                      {formatAmount(item.estimatedTotal)}
                     </p>
 
                     <p className="text-2s-medium font-normal">
                       {/* {item.currency} */}
                       &#x20A6;{" "}
                       {item.pricePerKg
-                        ? formatNumber(formatDecimal(item.pricePerKg))
+                        ? formatAmount(item.pricePerKg)
                         : ""}{" "}
                       Per {item.unit}
                     </p>

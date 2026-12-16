@@ -1,6 +1,6 @@
 import { Dialog, DialogClose, DialogContent } from "../ui/dialog";
 import dayjs from "dayjs";
-import { formatDecimal, formatNumber, formatText } from "@/lib/utils";
+import { formatAmount, formatText } from "@/lib/utils";
 import { X } from "lucide-react";
 import { Button } from "../ui/button";
 import { Transaction } from "@/types/wallet.types";
@@ -32,7 +32,7 @@ const TransactionDetail = ({
         </DialogClose>
         <div className="flex flex-col gap-2">
           <p className="font-bold text-xl text-center">
-            ₦ {formatNumber(formatDecimal(transactionDetail?.amount ?? "0"))}
+            ₦ {formatAmount(transactionDetail?.amount ?? "0")}
           </p>
           <hr className="w-full mx-1" />
           <div className="grid grid-cols-2">
