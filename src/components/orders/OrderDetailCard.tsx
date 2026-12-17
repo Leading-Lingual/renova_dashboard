@@ -33,9 +33,8 @@ const OrderDetailCard = ({
       title="Order Details"
       subtitle={dayjs(orderedAt).format("MMMM Do, YYYY")}
       headingDetail={
-        <p className="text-sm md:text-xl font-bold">
-          &#x20A6;{" "}
-          {formatAmount(OrderTotal ?? "")}
+        <p className="text-sm md:text-xl font-bold text-nowrap">
+          &#x20A6; {formatAmount(OrderTotal ?? "")}
         </p>
       }
     >
@@ -55,8 +54,7 @@ const OrderDetailCard = ({
               <p className="truncate ">{detail.materialName}</p>
               <p className="hidden md:flex">Order ID: {detail.listingId}</p>
               <p className="">
-                &#x20A6;{" "}
-                {formatAmount(detail.estimatedTotal ?? "")}
+                &#x20A6; {formatAmount(detail.estimatedTotal ?? "")}
               </p>
             </div>
 
@@ -64,18 +62,20 @@ const OrderDetailCard = ({
               <p className="">Order ID: {detail.listingId}</p>
             </div>
 
-            <div className="flex justify-between items-center">
-              <p className="text-s font-medium">Seller</p>
-              <div className="flex gap-1 items-center">
-                <p className="text-s font-medium">
-                  By {detail.seller?.fullName}
-                </p>
-                <div className="flex gap-1">
-                  <BaselineStarRateIcon className="size-4 text-accent-600" />
-                  <p className="text-s font-bold text-black-400">4.3</p>
+            {role === "BUYER" && (
+              <div className="flex justify-between items-center">
+                <p className="text-s font-medium">Seller</p>
+                <div className="flex gap-1 items-center">
+                  <p className="text-s font-medium">
+                    By {detail.seller?.fullName}
+                  </p>
+                  <div className="flex gap-1">
+                    <BaselineStarRateIcon className="size-4 text-accent-600" />
+                    <p className="text-s font-bold text-black-400">{detail.seller.averageRating ?? 0}</p>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
             <div className="flex justify-between items-center">
               <p className="text-s font-medium">Quantity</p>{" "}
               <p className="text-s">

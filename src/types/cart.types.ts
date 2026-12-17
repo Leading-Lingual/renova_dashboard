@@ -13,7 +13,7 @@ export interface CartListing extends Pick<
 > {
   listingId: string;
   imageUrl: string | null;
-  seller: Pick<SellerDetails, "id" | "fullName" | "avatarUrl">;
+  seller:SellerDetails;
   isAvailable: boolean;
 }
 

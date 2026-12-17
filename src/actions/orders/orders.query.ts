@@ -17,7 +17,7 @@ export interface GetOrdersParams {
 export const getOrdersQuery = (params: GetOrdersParams = {}) =>
   queryOptions({
     queryKey: ["orders", params],
-    refetchInterval: 30 * 1000,
+    // refetchInterval: 30 * 1000,
     queryFn: () => {
       const searchParams = new URLSearchParams();
 
