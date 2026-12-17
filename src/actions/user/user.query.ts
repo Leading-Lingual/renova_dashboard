@@ -48,4 +48,5 @@ export const getDeletionCheck = queryOptions({
 export const getKycDetails = queryOptions({
   queryKey: ["kyc"],
   queryFn: () => apiClient<KycVerification>("/v1/kyc"),
+  refetchInterval: 30 * 60 * 1000,
 });
