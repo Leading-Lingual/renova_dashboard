@@ -150,7 +150,7 @@ const ItemDetailsSection = ({
                   disabled={isSubmitting}
                   type="text"
                   inputMode="numeric"
-                  placeholder="Enter quantity"
+                  placeholder="Enter quantity (max 1,000 kg)"
                   value={
                     field.value === undefined || field.value === null
                       ? ""
@@ -166,8 +166,10 @@ const ItemDetailsSection = ({
 
                     if (!/^\d*\.?\d*$/.test(value)) return;
 
-                    field.onChange(Number(value));
+                    const quantity = Number(value);
+                    field.onChange(Math.min(quantity, 1000));
                   }}
+                  max={1000}
                   className="h-11.25! md:h-14! w-full shrink-0 rounded-[12px] border-black-200! px-3 border-[0.5px]"
                 />
 
