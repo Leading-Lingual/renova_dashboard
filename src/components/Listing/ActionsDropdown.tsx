@@ -7,6 +7,7 @@ import {
 import { MoreVertical } from "lucide-react";
 import { ListingStatus } from "@/types/listing.types";
 import { useListingActions } from "@/hooks/uselistingActions";
+import { KycReminderDialog } from "@/components/Account/KYC/KycReminderDialog";
 
 const ActionsDropdown = ({
   status,
@@ -15,7 +16,14 @@ const ActionsDropdown = ({
   status: ListingStatus;
   listingId: string;
 }) => {
-  const { archive, restore, publish, unPublish } = useListingActions();
+  const {
+    archive,
+    restore,
+    publish,
+    unPublish,
+    isKycDialogOpen,
+    setIsKycDialogOpen,
+  } = useListingActions();
 
   const handleArchive = archive.run;
   const handleRestore = restore.run;
@@ -24,6 +32,10 @@ const ActionsDropdown = ({
 
   return (
     <div className="flex flex-col">
+      <KycReminderDialog
+        open={isKycDialogOpen}
+        onOpenChange={setIsKycDialogOpen}
+      />
       <DropdownMenu>
         <DropdownMenuTrigger>
           <MoreVertical className="size-5" />

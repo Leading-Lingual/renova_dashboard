@@ -13,6 +13,7 @@ import {
   UnPublishListingMutation,
 } from "@/actions/listing/listing.mutation";
 import { saveListingMutation, unSaveListingMutation } from "@/actions/marketplace/marketplace.mutation";
+import { useKycActionGate } from "@/hooks/useKycActionGate";
 
 type ListingActionConfig = {
   mutation: WithRequired<
@@ -42,6 +43,8 @@ const useListingAction = ({
 };
 
 export const useListingActions = () => {
+  const { isKycDialogOpen, setIsKycDialogOpen, runIfKycVerified } =
+    useKycActionGate();
   const archive = useListingAction({
     mutation: ArchiveListingMutation,
     successMessage: "Listing archived!",
@@ -54,11 +57,23 @@ export const useListingActions = () => {
     errorMessage: "Failed to restore listing",
   });
 
+  const gatedRestore = {
+    ...restore,
+    run: async (listingId: string) =>
+      runIfKycVerified(() => restore.run(listingId)),
+  };
+
   const publish = useListingAction({
     mutation: PublishListingMutation,
     successMessage: "Listing published!",
     errorMessage: "Failed to publish listing",
   });
+
+  const gatedPublish = {
+    ...publish,
+    run: async (listingId: string) =>
+      runIfKycVerified(() => publish.run(listingId)),
+  };
 
   const unPublish = useListingAction({
     mutation: UnPublishListingMutation,
@@ -80,11 +95,21 @@ export const useListingActions = () => {
 
   const isAnyPending =
     archive.isPending ||
-    restore.isPending ||
-    publish.isPending ||
+    gatedRestore.isPending ||
+    gatedPublish.isPending ||
     unPublish.isPending ||
     save.isPending ||
     unSave.isPending;
 
-  return { archive, restore, publish, unPublish, save, unSave, isAnyPending };
+  return {
+    archive,
+    restore: gatedRestore,
+    publish: gatedPublish,
+    unPublish,
+    save,
+    unSave,
+    isAnyPending,
+    isKycDialogOpen,
+    setIsKycDialogOpen,
+  };
 };
