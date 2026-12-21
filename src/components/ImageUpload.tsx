@@ -18,7 +18,7 @@ type ImageUploadProps = {
   disabled?: boolean;
 };
 
-const MAX_FILE_SIZE = 5 * 1024 * 1024;
+const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
 const ImageUpload = ({
   value,
@@ -34,9 +34,7 @@ const ImageUpload = ({
 
       if (remainingSlots <= 0) return;
 
-      const newFiles = acceptedFiles
-        .filter((file) => file.size <= MAX_FILE_SIZE)
-        .slice(0, remainingSlots);
+      const newFiles = acceptedFiles.slice(0, remainingSlots);
 
       onChange([...value, ...newFiles]);
     },
@@ -51,7 +49,7 @@ const ImageUpload = ({
     const input = document.createElement("input");
 
     input.type = "file";
-    input.accept = "image/png,image/jpeg";
+    input.accept = "image/jpeg,image/png,image/webp";
     input.onchange = (event) => {
       const file = (event.target as HTMLInputElement).files?.[0];
 
@@ -67,14 +65,16 @@ const ImageUpload = ({
   };
   return (
     <FileDropZone
-      onDrop={multiple ? handleDrop : onChange}
+      onDrop={handleDrop}
       multiple={multiple}
       maxFiles={maxImages}
       disabled={disabled}
       accept={{
         "image/png": [".png"],
         "image/jpeg": [".jpg", ".jpeg"],
+        "image/webp": [".webp"],
       }}
+      maxSize={MAX_FILE_SIZE}
       containerClassName={`rounded-[8px]  ${value.length > 0 ? "bg-black-50/38 border-none" : "border-2 border-dashed"} p-3 ${
         error ? "border-red-600" : ""
       }`}
@@ -149,7 +149,7 @@ const ImageUpload = ({
                   Select Image
                 </Button>
                 <p className="text-black-500 text-2s-medium font-normal md:text-sm text-center">
-                  Accepted formats: PNG, JPEG, JPG, PNG (Max 5MB)
+                  JPEG, PNG, WebP. Maximum size: 10 MB per image.
                 </p>
                 {maxImages && multiple && (
                   <p className="text-black-500 text-sm">

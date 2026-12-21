@@ -202,12 +202,15 @@ const VerifyAddress = () => {
                           );
                           event.currentTarget.value = "";
                         }}
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp"
                         type="file"
                         aria-invalid={fieldState.invalid}
                         className="sr-only"
                       />
                     </label>
+                    <p className="mt-1 text-xs text-black-500">
+                      JPEG, PNG, or WebP. Maximum size: 10 MB per image.
+                    </p>
                     {fieldState.invalid && (
                       <FieldError errors={[fieldState.error]} />
                     )}

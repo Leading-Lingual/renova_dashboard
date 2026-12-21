@@ -74,7 +74,7 @@ const NewListing = () => {
   const onSubmit = (data: listingFormValues) => {
     CreateNewListing(data, {
       onSuccess: () => {
-        toast.success("New listing created!");
+        toast.success(isSubmittingDraft ? "New Draft created!":"New listing created!");
         router.push("/listing");
       },
       onError: (error) => {
