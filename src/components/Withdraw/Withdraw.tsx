@@ -25,6 +25,8 @@ import { Layers, Loader2, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { useKycActionGate } from "@/hooks/useKycActionGate";
+import { KycReminderDialog } from "@/components/Account/KYC/KycReminderDialog";
 
 const quickAmounts = [
   { label: "5K", amount: 5000 },
@@ -57,6 +59,8 @@ const Withdraw = () => {
   const [accountToDelete, setAccountToDelete] = useState<string | null>(null);
   const [showDeleteOtp, setShowDeleteOtp] = useState(false);
   const accounts = data?.items;
+  const { isKycDialogOpen, setIsKycDialogOpen, runIfKycVerified } =
+    useKycActionGate();
 
   const defaultAccount = accounts?.find((account) => account.isDefault);
 
@@ -116,7 +120,7 @@ const Withdraw = () => {
       return;
     }
 
-    createPayout(
+    const requestPayout = () => createPayout(
       {
         amountNgn: values.amountNgn,
         payoutAccountId: values.payoutAccountId,
@@ -128,10 +132,15 @@ const Withdraw = () => {
           toast.error("Could not submit withdrawal. Please try again."),
       },
     );
+    void runIfKycVerified(requestPayout);
   };
 
   return (
     <div className="flex flex-col gap-20">
+      <KycReminderDialog
+        open={isKycDialogOpen}
+        onOpenChange={setIsKycDialogOpen}
+      />
       <form
         onSubmit={form.handleSubmit(onSubmit)}
         className="flex flex-col gap-10"

@@ -24,6 +24,7 @@ import { getCartItems } from "@/actions/cart/cart.query";
 import { addToCartMutation } from "@/actions/cart/cart.mutation";
 import { toast } from "sonner";
 import Payment24RegularIcon from "@iconify-react/fluent/payment-24-regular";
+import { KycReminderDialog } from "@/components/Account/KYC/KycReminderDialog";
 
 type detail = { title: string; value: ReactNode };
 
@@ -63,7 +64,13 @@ const ListingDetailsContent = ({
 
   const isInCart = cartData?.items.some((item) => item.listingId === listingId);
 
-  const { archive, restore, isAnyPending } = useListingActions();
+  const {
+    archive,
+    restore,
+    isAnyPending,
+    isKycDialogOpen,
+    setIsKycDialogOpen,
+  } = useListingActions();
 
   const details: detail[] = [
     {
@@ -103,6 +110,11 @@ const ListingDetailsContent = ({
   ];
 
   return (
+    <>
+      <KycReminderDialog
+        open={isKycDialogOpen}
+        onOpenChange={setIsKycDialogOpen}
+      />
     <div className="flex h-full w-full flex-col gap-4 overflow-auto px-6 py-6 md:gap-6 md:px-8">
       {isMobile && (
         <ArrowLeft
@@ -304,6 +316,7 @@ const ListingDetailsContent = ({
         ) : null}
       </div>
     </div>
+    </>
   );
 };
 

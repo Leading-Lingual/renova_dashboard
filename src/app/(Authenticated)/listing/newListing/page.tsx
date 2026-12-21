@@ -20,6 +20,8 @@ import PickUpInfoSection from "@/components/NewListing/PickUpInfoSection";
 import PickupOptionModal from "@/components/NewListing/PickupOptionModal";
 import { getUserProfile } from "@/actions/user/user.query";
 import { useWindowSize } from "@/hooks/useWindowSize";
+import { useKycActionGate } from "@/hooks/useKycActionGate";
+import { KycReminderDialog } from "@/components/Account/KYC/KycReminderDialog";
 
 const { INITIAL, PICKUP_INFO } = NewListingStages;
 
@@ -29,6 +31,8 @@ const NewListing = () => {
   const [isSubmittingDraft, setIsSubmittingDraft] = useState(false);
   const { data } = useQuery(getUserProfile);
   const { isMobile } = useWindowSize();
+  const { isKycDialogOpen, setIsKycDialogOpen, runIfKycVerified } =
+    useKycActionGate();
 
   const router = useRouter();
 
@@ -72,7 +76,7 @@ const NewListing = () => {
   };
 
   const onSubmit = (data: listingFormValues) => {
-    CreateNewListing(data, {
+    const create = () => CreateNewListing(data, {
       onSuccess: () => {
         toast.success("New listing created!");
         router.push("/listing");
@@ -81,6 +85,8 @@ const NewListing = () => {
         toast.error(error.message || "Failed to create new listing");
       },
     });
+    if (data.status === "AVAILABLE") void runIfKycVerified(create);
+    else create();
   };
 
   const handleNext = async () => {
@@ -191,6 +197,10 @@ const NewListing = () => {
 
   return (
     <div className="flex h-full w-full flex-col gap-4 overflow-auto px-6 py-6 md:gap-6 md:px-8">
+      <KycReminderDialog
+        open={isKycDialogOpen}
+        onOpenChange={setIsKycDialogOpen}
+      />
       <ArrowLeft className="shrink-0 cursor-pointer" onClick={handleBack} />
 
       <Heading
