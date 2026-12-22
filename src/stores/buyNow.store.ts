@@ -28,6 +28,8 @@ export const useBuyNowStore = create<BuyNowStore>()((set, get) => ({
               id: item.seller?.id ?? "",
               fullName: item.seller?.fullName ?? "",
               avatarUrl: item.seller?.avatarUrl ?? "",
+              averageRating: item.seller?.averageRating ?? "0",
+              reviewCount: item.seller?.reviewCount ?? 0,
             },
             isAvailable: true,
             listingId: item.id,
