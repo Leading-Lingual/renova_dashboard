@@ -12,6 +12,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useWindowSize } from "@/hooks/useWindowSize";
 import { useBuyNowStore } from "@/stores/buyNow.store";
+import { useKycActionGate } from "@/hooks/useKycActionGate";
+import { KycReminderDialog } from "@/components/Account/KYC/KycReminderDialog";
 
 const MarkertPlaceCard = ({ listing }: { listing: Listing }) => {
   const { save, unSave } = useListingActions();
@@ -19,7 +21,10 @@ const MarkertPlaceCard = ({ listing }: { listing: Listing }) => {
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const { isMobile } = useWindowSize();
+  const { isKycDialogOpen, setIsKycDialogOpen, runIfKycVerified } = useKycActionGate();
   return (
+    <>
+    <KycReminderDialog open={isKycDialogOpen} onOpenChange={setIsKycDialogOpen} />
     <div className="p-4 rounded-2xl border flex flex-col gap-4.5 md:gap-5.5">
       <div className=" relative w-full h-25.25 md:h-39.75 shrink-0 overflow-hidden rounded-lg">
         <Badge className="absolute top-2 right-auto md:right-2  z-10 bg-product rounded-sm! md:rounded-4xl!">
@@ -104,10 +109,10 @@ const MarkertPlaceCard = ({ listing }: { listing: Listing }) => {
           View Details
         </Button>
         <Button
-          onClick={() => {
+          onClick={() => runIfKycVerified(() => {
             setBuyNowItem(listing);
             router.push("/checkout?how=buynow");
-          }}
+          })}
           className="hidden md:flex flex-1"
         >
           Buy Now
@@ -120,6 +125,7 @@ const MarkertPlaceCard = ({ listing }: { listing: Listing }) => {
         onOpenChange={setOpen}
       />
     </div>
+    </>
   );
 };
 

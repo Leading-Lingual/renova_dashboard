@@ -8,8 +8,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { BadgeCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Verifyicon from "@iconify-react/uix-sharp/kyc-legal"
 
 export function KycReminderDialog({
   open,
@@ -28,7 +28,7 @@ export function KycReminderDialog({
       >
         <DialogHeader className="items-center text-center">
           <div className="mb-4 flex size-11 items-center justify-center rounded-full bg-brand-500 text-white">
-            <BadgeCheck className="size-6" strokeWidth={1.8} />
+            <Verifyicon className="size-6" strokeWidth={1.8} />
           </div>
           <DialogTitle className="text-base font-semibold leading-5 text-black-500">
             Verify Your Identity

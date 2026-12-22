@@ -7,6 +7,8 @@ import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
 import { CartListingsResponse } from "@/types/cart.types";
 import { formatAmount, formatDecimal } from "@/lib/utils";
+import { useKycActionGate } from "@/hooks/useKycActionGate";
+import { KycReminderDialog } from "@/components/Account/KYC/KycReminderDialog";
 
 const OrderSummary = ({
   isCheckout,
@@ -22,6 +24,7 @@ const OrderSummary = ({
   const [showBody, setShowBody] = useState(true);
   const detailsId = useId();
   const router = useRouter();
+  const { isKycDialogOpen, setIsKycDialogOpen, runIfKycVerified } = useKycActionGate();
 
   const listings = cartListing?.items;
 
@@ -44,6 +47,8 @@ const OrderSummary = ({
     },
   ];
   return (
+    <>
+    <KycReminderDialog open={isKycDialogOpen} onOpenChange={setIsKycDialogOpen} />
     <div
       className={`shadow-sm flex flex-col h-fit ${showBody ? (isCheckout ? "gap-6" : "gap-2") : "gap-0"} border rounded-[8px] w-full lg:max-w-91.25 py-5.75 px-5.25`}
     >
@@ -195,7 +200,9 @@ const OrderSummary = ({
         {(showProceed || !isCheckout) && (
           <Button
             onClick={() =>
-              isCheckout ? onProceed?.() : router.push("/checkout?how=cart")
+              isCheckout
+                ? runIfKycVerified(() => onProceed?.())
+                : runIfKycVerified(() => router.push("/checkout?how=cart"))
             }
             className="h-12"
           >
@@ -204,6 +211,7 @@ const OrderSummary = ({
         )}
       </div>
     </div>
+    </>
   );
 };
 
