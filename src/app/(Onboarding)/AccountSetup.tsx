@@ -204,6 +204,11 @@ const AccountSetup = ({ form, onContinue }: AccountSetupProps) => {
                               field.value,
                             ),
                           );
+                          // The form validates on submit, so explicitly revalidate
+                          // activities here to clear the error as soon as a choice is made.
+                          if (checked === true) {
+                            void form.trigger("activities");
+                          }
                         }}
                       />
 

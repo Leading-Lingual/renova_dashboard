@@ -58,6 +58,12 @@ const PersonalInfo = ({ form, onSubmit, isSubmiting }: PersonalInfoProps) => {
         ? "Business Name"
         : "Organization Name";
 
+  const subtitle =  accountType === "INDIVIDUAL"
+      ? "yourself"
+      : accountType === "BUSINESS"
+        ? "your business"
+        : "your organization";
+
   return (
     <form
       onSubmit={form.handleSubmit(onSubmit)}
@@ -65,7 +71,7 @@ const PersonalInfo = ({ form, onSubmit, isSubmiting }: PersonalInfoProps) => {
     >
       <FormHeader
         title="Personal Info"
-        subtitle="Tell us a bit about your business..."
+        subtitle={`Tell us a bit about ${subtitle}...`}
       />
       <div className="flex flex-col gap-11">
         <div className="flex flex-col gap-6">
@@ -116,6 +122,7 @@ const PersonalInfo = ({ form, onSubmit, isSubmiting }: PersonalInfoProps) => {
                   defaultCountry="NG"
                   placeholder="9012356781"
                   disabled={isSubmiting}
+                  disabledCountryCode
                 />
                 {fieldState.invalid && (
                   <FieldError errors={[fieldState.error]} />
@@ -135,42 +142,19 @@ const PersonalInfo = ({ form, onSubmit, isSubmiting }: PersonalInfoProps) => {
                   >
                     Country
                   </FieldLabel>
-                  <Combobox
-                    id={field.name}
-                    aria-invalid={fieldState.invalid}
-                    value={field.value}
-                    onValueChange={(value) => {
-                      field.onChange(value ? value : "");
-                      form.setValue("location.state", "");
-                    }}
-                    items={countryList.map((country) => country.name)}
-                    disabled={isSubmiting}
-                  >
-                    <ComboboxInput
+                  <InputGroup className="h-14 has-disabled:bg-black-50/10! has-disabled:cursor-not-allowed" data-invalid={fieldState.invalid}>
+                    <InputGroupAddon>
+                      <LocationIcon className="size-6" />
+                    </InputGroupAddon>
+                    <InputGroupInput
+                      id={field.name}
                       aria-invalid={fieldState.invalid}
-                      disabled={isSubmiting}
+                      disabled
+                      value={field.value}
                       placeholder="Select a country"
                       className="h-14! w-full shrink-0 rounded-[12px] border-black-200!"
-                    >
-                      <InputGroupAddon>
-                        <LocationIcon className="size-6" />
-                      </InputGroupAddon>
-                    </ComboboxInput>
-                    <ComboboxContent alignOffset={-28}>
-                      <ComboboxEmpty>No country found.</ComboboxEmpty>
-                      <ComboboxList>
-                        {(country) => (
-                          <ComboboxItem
-                            key={country}
-                            value={country}
-                            className="h-10! px-4!"
-                          >
-                            {country}
-                          </ComboboxItem>
-                        )}
-                      </ComboboxList>
-                    </ComboboxContent>
-                  </Combobox>
+                    />
+                  </InputGroup>
 
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />

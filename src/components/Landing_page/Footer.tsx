@@ -13,11 +13,14 @@ const linkGroups = [
   },
   {
     title: "Resources",
-    links: [{ title: "FAQs" }, { title: "Blog" }, { title: "Help Center" }],
+    links: [{ title: "FAQs", link: "/help-and-support/faqs" }, { title: "Blog",  link: "/help-and-support/articles"  }, { title: "Help Center",  link: "/help-and-support"  }],
   },
   {
     title: "Legal",
-    links: [{ title: "Privacy" }, { title: "Terms & Condition" }],
+    links: [
+      { title: "Privacy", link: "/privacy-policy" },
+      { title: "Terms & Condition", link: "/terms-and-conditions" },
+    ],
   },
 ];
 
@@ -28,10 +31,10 @@ const socials = [
   { label: "LinkedIn", src: LinkedinSolidIcon },
 ];
 
-export default function Footer() {
+export default function Footer({ compact = false }: { compact?: boolean }) {
   return (
-    <footer className="relative overflow-hidden bg-product-800 text-white">
-      <div className="mx-auto min-h-172.5 w-full max-w-360 px-6 pb-10 pt-22 sm:px-10 lg:px-20 lg:pt-29.5">
+    <footer className="relative overflow-hidden bg-product-800 text-white shrink-0">
+      <div className={`mx-auto w-full max-w-360 px-6 pb-10 sm:px-10 lg:px-20 ${compact ? "py-10 lg:py-12" : "min-h-172.5 pt-22 lg:pt-29.5"}`}>
         <div className="grid grid-cols-1 gap-12 lg:gap-20 md:grid-cols-[305px_1fr] lg:grid-cols-[305px_1fr_1fr_1fr] lg:justify-between">
           <div className="flex flex-col gap-4">
             <Link
@@ -44,7 +47,7 @@ export default function Footer() {
 
             <p className="max-w-76.25 text-base leading-normal">
               A transparent marketplace connecting individuals, businesses,
-              collectors, buyers, and recyclers to a cleaner future.
+              buyers, and recyclers to a cleaner future.
             </p>
           </div>
 
@@ -70,11 +73,11 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-45 h-0.5 w-full bg-product-200" />
+        <div className={`${compact ? "mt-10" : "mt-45"} h-0.5 w-full bg-product-200`} />
 
-        <div className="mt-18 flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className={`${compact ? "mt-8" : "mt-18"} flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between`}>
           <p className="text-base leading-normal">
-            © 2026 Renova. All rights reserved.
+            © 2026 Renova Africa. All rights reserved.
           </p>
 
           <div className="flex items-center gap-6">

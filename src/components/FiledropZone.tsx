@@ -4,6 +4,7 @@ import { useDropzone, FileRejection, Accept } from "react-dropzone";
 type FileDropZoneProps = {
   onDrop: (acceptedFiles: File[], fileRejections: FileRejection[]) => void;
   maxFiles?: number;
+  maxSize?: number;
   containerClassName?: string;
   accept?: Accept;
   children?: (props: { open: () => void; isDragActive: boolean }) => ReactNode;
@@ -14,6 +15,7 @@ type FileDropZoneProps = {
 const FileDropZone: FC<FileDropZoneProps> = ({
   onDrop,
   maxFiles = 5,
+  maxSize,
   accept,
   containerClassName = "bg-grey-100 rounded-lg py-4 px-6",
   children,
@@ -24,6 +26,7 @@ const FileDropZone: FC<FileDropZoneProps> = ({
     onDrop,
     accept,
     maxFiles,
+    maxSize,
     noClick: true,
     noKeyboard: true,
     multiple,
@@ -44,7 +47,7 @@ const FileDropZone: FC<FileDropZoneProps> = ({
           className="flex flex-col justify-center items-center gap-3"
         >
           <p className="text-center">
-            Click to upload or drag and drop <br /> File (max. 5 MB)
+            Click to upload or drag and drop <br /> JPEG, PNG, or WebP (max. 10 MB each)
           </p>
         </div>
       )}

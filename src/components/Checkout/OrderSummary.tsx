@@ -1,12 +1,12 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 import Heading from "../Heading";
 import Image from "next/image";
-import { formatDecimal, formatNumber } from "@/lib/utils";
 import BaselineStarRateIcon from "@iconify-react/ic/baseline-star-rate";
 import { useId, useState } from "react";
 import { Button } from "../ui/button";
 import { useRouter } from "next/navigation";
 import { CartListingsResponse } from "@/types/cart.types";
+import { formatAmount, formatDecimal } from "@/lib/utils";
 
 const OrderSummary = ({
   isCheckout,
@@ -23,25 +23,24 @@ const OrderSummary = ({
   const detailsId = useId();
   const router = useRouter();
 
-  const listings = cartListing?.items
+  const listings = cartListing?.items;
 
-  const total = cartListing?.summary.subtotal
-  const serviceCharge = cartListing?.summary.serviceFee
+  const total = cartListing?.summary.subtotal;
+  const serviceCharge = cartListing?.summary.serviceFee;
   const grandTotal = cartListing?.summary.total;
-  const formatAmount = (amount: number) => formatNumber(formatDecimal(amount));
   const breakDown = [
     {
       text: "Items",
       count: cartListing?.summary.itemCount,
-      value: total,
+      value: Number(total),
     },
     {
       text: "Logistics Fee",
-      value: cartListing?.summary.logisticsFee ?? "-",
+      value: cartListing?.summary.logisticsFee ? Number(cartListing?.summary.logisticsFee):"-"  ,
     },
     {
       text: "Service Charge",
-      value: serviceCharge,
+      value: Number(serviceCharge),
     },
   ];
   return (
@@ -85,7 +84,10 @@ const OrderSummary = ({
               <>
                 <div className="flex flex-col gap-2">
                   {listings?.map((item, index) => (
-                    <div key={item.listingId} className="flex flex-col gap-2 w-full">
+                    <div
+                      key={item.listingId}
+                      className="flex flex-col gap-2 w-full"
+                    >
                       <div className="flex flex-col gap-1 w-full">
                         <div className="flex justify-between items-center">
                           <p className="text-s font-bold">Seller</p>
@@ -132,23 +134,21 @@ const OrderSummary = ({
                               <p className="text-s font-bold">
                                 {/* {item.currency}  */}
                                 &#x20A6;{" "}
-                                {formatNumber(
-                                  formatDecimal(item.estimatedTotal),
-                                )}
+                                {formatAmount(item.estimatedTotal)}
                               </p>
 
                               <p className="text-2s-medium font-normal">
                                 {/* {item.currency} */}
                                 &#x20A6;{" "}
                                 {item.pricePerKg
-                                  ? formatNumber(formatDecimal(item.pricePerKg))
+                                  ? formatAmount(item.pricePerKg)
                                   : ""}{" "}
                                 Per {item.unit}
                               </p>
                             </div>
 
                             <p className="text-s">
-                              {formatDecimal(item.quantityKg)}
+                              {formatDecimal(item.quantityKg)}{" "}
                               {item.unit ?? "KG"}
                             </p>
                           </div>
@@ -194,7 +194,9 @@ const OrderSummary = ({
         </div>
         {(showProceed || !isCheckout) && (
           <Button
-            onClick={() => (isCheckout ? onProceed?.() : router.push("/checkout?how=cart"))}
+            onClick={() =>
+              isCheckout ? onProceed?.() : router.push("/checkout?how=cart")
+            }
             className="h-12"
           >
             {isCheckout ? "Continue to Payment" : "Continue to Checkout"}

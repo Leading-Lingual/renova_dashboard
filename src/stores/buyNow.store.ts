@@ -39,7 +39,7 @@ export const useBuyNowStore = create<BuyNowStore>()((set, get) => ({
           subtotal: item.estimatedTotal,
           serviceFee: "500",
           logisticsFee: "0",
-          total: item.estimatedTotal,
+          total: String(Number(item.estimatedTotal) + 500),
           currency: item.currency,
         },
       } : null,

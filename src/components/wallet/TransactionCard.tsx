@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 import Pill from "../Pill";
-import { formatDecimal, formatNumber, formatText } from "@/lib/utils";
+import { formatAmount, formatText } from "@/lib/utils";
 import { transactionTypeVariant } from "./WalletTableColumn";
 import dayjs from "dayjs";
 import { Transaction } from "@/types/wallet.types";
@@ -47,7 +47,7 @@ const TransactionCard = ({
       <div className="flex flex-col justify-end items-end gap-0.75">
         <p className="text-s font-medium">
           {/* <span className="font-bold">{isCredit ? "+" : "-"} ₦ </span> */}
-          {`${formatNumber(formatDecimal(transaction.amount))}`}
+          {`${formatAmount(transaction.amount)}`}
         </p>
         <Pill
           variant={

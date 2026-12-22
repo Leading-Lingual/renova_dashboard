@@ -7,6 +7,7 @@ export interface PaymentVerificationResponse {
   purchaseId: string;
   paymentStatus: PaymentStatus;
   purchaseStatus: PurchaseStatus;
+  message?: string;
 }
 
 export type RetryPaymentResponse = Partial<CheckoutResponse> &

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Badge } from "../ui/badge";
 import { Order, OrderStatus } from "@/types/orders.types";
-import { cn, formatDecimal, formatNumber, formatText } from "@/lib/utils";
+import { cn, formatAmount, formatText } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 
 const statusColors: Record<OrderStatus, string> = {
@@ -56,13 +56,11 @@ const OrdersCard = ({ order }: { order?: Order }) => {
           </div>
           <div className="text-s md:text-base font-medium flex justify-between md:justify-start gap-6.25">
             <p className="font-bold md:font-normal">
-              &#x20A6;
-              {formatNumber(
-                formatDecimal(order?.items?.[0].estimatedTotal ?? ""),
-              )}
+              &#x20A6;{" "}
+              {formatAmount(order?.items?.[0].estimatedTotal ?? "")}
             </p>
             <p>
-              {formatNumber(formatDecimal(order?.items?.[0].quantityKg ?? ""))}
+              {formatAmount(order?.items?.[0].quantityKg ?? "")}
               {order?.items?.[0].unit}
             </p>
           </div>

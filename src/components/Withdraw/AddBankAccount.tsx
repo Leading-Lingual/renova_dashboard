@@ -32,6 +32,8 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import AccountOtp from "./AccountOtp";
+import { useKycActionGate } from "@/hooks/useKycActionGate";
+import { KycReminderDialog } from "@/components/Account/KYC/KycReminderDialog";
 
 const AddBankAccount = ({
   open,
@@ -52,6 +54,8 @@ const AddBankAccount = ({
   );
 
   const [showOtp, setShowOtp] = useState(false);
+  const { isKycDialogOpen, setIsKycDialogOpen, runIfKycVerified } =
+    useKycActionGate();
 
   const form = useForm({
     resolver: zodResolver(bankSchema),
@@ -62,6 +66,10 @@ const AddBankAccount = ({
   });
 
   const onSubmit = (data: bankFormValues) => {
+    void runIfKycVerified(() => beginAccountVerification(data));
+  };
+
+  const beginAccountVerification = (data: bankFormValues) => {
     const bank = items?.find((item) => item.value === data.bankCode);
     if (!bank) {
       toast.error("Please select a valid bank");
@@ -117,6 +125,8 @@ const AddBankAccount = ({
   };
 
   return isMobile ? (
+    <>
+    <KycReminderDialog open={isKycDialogOpen} onOpenChange={setIsKycDialogOpen} />
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
@@ -246,7 +256,10 @@ const AddBankAccount = ({
         <AccountOtp open={showOtp} onSubmit={submitAccount} />
       </DialogContent>
     </Dialog>
+    </>
   ) : (
+    <>
+    <KycReminderDialog open={isKycDialogOpen} onOpenChange={setIsKycDialogOpen} />
     <Drawer open={open} onOpenChange={handleOpenChange} swipeDirection="right">
       <DrawerContent className="py-9 px-7.5">
         <div className="p-0 pb-4.5 flex justify-between">
@@ -372,6 +385,7 @@ const AddBankAccount = ({
         <AccountOtp open={showOtp} onSubmit={submitAccount} />
       </DrawerContent>
     </Drawer>
+    </>
   );
 };
 

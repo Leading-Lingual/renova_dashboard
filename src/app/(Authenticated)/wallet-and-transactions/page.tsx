@@ -4,7 +4,7 @@ import Heading from "@/components/Heading";
 import { useRouter } from "next/navigation";
 import EmptyStateImage from "../../../../public/bro.svg";
 import { Button } from "@/components/ui/button";
-import { formatDecimal, formatNumber } from "@/lib/utils";
+import { formatAmount } from "@/lib/utils";
 import EyeHideSolidIcon from "@iconify-react/clarity/eye-hide-solid";
 import EyeSolidIcon from "@iconify-react/clarity/eye-solid";
 import OverviewCard from "@/components/Home/OverviewCard";
@@ -37,12 +37,12 @@ const WalletPage = () => {
   const overviewItems = [
     {
       title: "Total Earned",
-      value: formatNumber(formatDecimal(data?.lifetimeEarnings ?? 0)),
+      value: formatAmount(data?.lifetimeEarnings ?? 0),
       increase: 0,
     },
     {
       title: "Pending Earning",
-      value: formatNumber(formatDecimal(data?.pending ?? 0)),
+      value: formatAmount(data?.pending ?? 0),
       increase: 0,
     },
   ];
@@ -79,7 +79,7 @@ const WalletPage = () => {
                 </div>
                 <p className="text-xl font-bold">
                   {isBalanceVisible
-                    ? `₦ ${formatNumber(formatDecimal(data?.available ?? 0))}`
+                    ? `₦ ${formatAmount(data?.available ?? 0)}`
                     : "₦ ••••••"}
                 </p>
               </div>

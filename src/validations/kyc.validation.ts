@@ -1,34 +1,14 @@
 import { z } from "zod";
 
-export const kycSubmissionSchema = z
-  .object({
-    nin: z.string(),
-    rcNumber: z.string(),
-    companyName: z.string(),
-  })
-  .superRefine((values, context) => {
-    if (!values.nin.trim() && !values.rcNumber.trim() && !values.companyName.trim()) {
-      context.addIssue({
-        code: "custom",
-        path: ["nin"],
-        message: "Enter your NIN or company registration details",
-      });
-      return;
-    }
+export const individualKycSchema = z.object({
+  nin: z
+    .string()
+    .min(1, "Please enter your 11 digit NIN")
+    .min(11, "Your NIN should be 11 digit long")
+    .max(11, "Your NIN should be 11 digit long"),
+});
 
-    if (values.rcNumber.trim() && !values.companyName.trim()) {
-      context.addIssue({
-        code: "custom",
-        path: ["companyName"],
-        message: "Company or organization name is required",
-      });
-    }
-
-    if (values.companyName.trim() && !values.rcNumber.trim()) {
-      context.addIssue({
-        code: "custom",
-        path: ["rcNumber"],
-        message: "RC number is required",
-      });
-    }
-  });
+export const businessKycSchema = z.object({
+  rcNumber: z.string().min(1, "Please enter your company RC number"),
+  companyName: z.string().min(1, "Please enter your company name"),
+});

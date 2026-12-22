@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import LocationIcon from "@iconify-react/mi/location";
 
 import { Listing } from "@/types/listing.types";
-import { formatDecimal, formatNumber, formatText } from "@/lib/utils";
+import { formatAmount, formatDecimal, formatText } from "@/lib/utils";
 
 import Pill from "../Pill";
 import { DataTableFeatures } from "./data-table-features";
@@ -46,8 +46,7 @@ export const getListingColumns = () =>
               </p>
 
               <p className="text-s">
-                {formatDecimal(item.quantityKg)}
-                {item.unit ?? "KG"}
+                {formatDecimal(item.quantityKg)} {item.unit ?? "KG"}
               </p>
 
               <div className="flex items-center gap-1 text-s">
@@ -92,15 +91,15 @@ export const getListingColumns = () =>
           <div className="flex flex-col gap-1">
             <p className="text-m-bold">
               {/* {item.currency}  */}
-              &#x20A6;
-              {formatNumber(formatDecimal(item.estimatedTotal))}
+              &#x20A6;{" "}
+              {formatAmount(item.estimatedTotal)}
             </p>
 
             <p className="text-s">
               {/* {item.currency} */}
-              &#x20A6;
+              &#x20A6;{" "}
               {item.pricePerKg
-                ? formatNumber(formatDecimal(item.pricePerKg))
+                ? formatAmount(item.pricePerKg)
                 : ""}{" "}
               Per {item.unit}
             </p>

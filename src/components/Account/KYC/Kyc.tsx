@@ -6,8 +6,11 @@ import Heading from "@/components/Heading";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { kycSubmissionSchema } from "@/validations/kyc.validation";
-import { KycSubmissionFormValues } from "@/types/kyc.types";
+import {
+  businessKycSchema,
+  individualKycSchema,
+} from "@/validations/kyc.validation";
+import { KycSubmission } from "@/types/kyc.types";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
@@ -18,32 +21,48 @@ import { formatText } from "@/lib/utils";
 
 const Kyc = () => {
   // const router = useRouter();
-  const { data: profile, isPending: isProfilePending } = useQuery(getUserProfile);
+  const { data: profile, isPending: isProfilePending } =
+    useQuery(getUserProfile);
   const { data: kyc, isPending: isKycPending } = useQuery(getKycDetails);
-  const { mutate: submitKyc, isPending: isSubmitting } = useMutation(submitKycMutation);
+  const { mutate: submitKyc, isPending: isSubmitting } =
+    useMutation(submitKycMutation);
   const isIndividual = profile?.accountType === "INDIVIDUAL";
   const isBusinessAccount =
     profile?.accountType === "BUSINESS" || profile?.accountType === "NGO";
-  const form = useForm<KycSubmissionFormValues>({
-    resolver: zodResolver(kycSubmissionSchema),
-    defaultValues: { nin: "", rcNumber: "", companyName: "" },
+  const individualForm = useForm<{ nin: string }>({
+    resolver: zodResolver(individualKycSchema),
+    defaultValues: { nin: "" },
   });
 
-  const handleSubmit = (values: KycSubmissionFormValues) => {
+  const businessForm = useForm<{ rcNumber: string; companyName: string }>({
+    resolver: zodResolver(businessKycSchema),
+    defaultValues: {
+      rcNumber: "",
+      companyName: "",
+    },
+  });
+
+  const handleSubmit = (payload: KycSubmission) => {
     if (!profile) return;
 
-    const payload = isIndividual
-      ? { nin: values.nin.trim() }
-      : {
-          rcNumber: values.rcNumber.trim(),
-          companyName: values.companyName.trim(),
-        };
+    const normalizedPayload: KycSubmission =
+      "nin" in payload
+        ? { nin: payload.nin.trim() }
+        : {
+            rcNumber: payload.rcNumber.trim(),
+            companyName: payload.companyName.trim(),
+          };
 
     submitKyc(
-      { payload, idempotencyKey: crypto.randomUUID() },
+      { payload: normalizedPayload, idempotencyKey: crypto.randomUUID() },
       {
-        onSuccess: () => toast.success("KYC verification submitted"),
-        onError: (error) => toast.error(error.message || "Failed to submit KYC"),
+        onSuccess: () => {
+          toast.success("KYC verification submitted");
+          individualForm.reset();
+          businessForm.reset();
+        },
+        onError: (error) =>
+          toast.error(error.message || "Failed to submit KYC"),
       },
     );
   };
@@ -91,34 +110,57 @@ const Kyc = () => {
           {kyc.identifierLast4 && (
             <p className="mt-1">Submitted ID ending in {kyc.identifierLast4}</p>
           )}
-          {kyc.verifiedName && <p className="mt-1">Verified name: {kyc.verifiedName}</p>}
+          {kyc.verifiedName && (
+            <p className="mt-1">Verified name: {kyc.verifiedName}</p>
+          )}
           {kyc.status === "FAILED" && (
             <p className="mt-1">Attempts remaining: {kyc.attemptsRemaining}</p>
           )}
         </div>
       )}
 
-      <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-16">
+      <form
+        onSubmit={
+          isIndividual
+            ? individualForm.handleSubmit(handleSubmit)
+            : businessForm.handleSubmit(handleSubmit)
+        }
+        className="flex flex-col gap-16"
+      >
         <div className="flex flex-col gap-6">
           {isIndividual && (
             <Controller
-              control={form.control}
+              control={individualForm.control}
               name="nin"
               render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                  <FieldLabel htmlFor={field.name} className="text-m-medium text-brand-800">
+                  <FieldLabel
+                    htmlFor={field.name}
+                    className="text-m-medium text-brand-800"
+                  >
                     NIN
                   </FieldLabel>
                   <Input
                     {...field}
                     id={field.name}
+                    maxLength={11}
                     type="text"
+                    inputMode="numeric"
                     aria-invalid={fieldState.invalid}
                     className="h-11.25! md:h-14!"
                     placeholder="Enter your NIN"
+                    autoComplete="off"
                     disabled={isPending || kyc?.status === "VERIFIED"}
+                    onChange={(event) => {
+                      const value = event.target.value.replace(/,/g, "");
+
+                      if (!/^\d*$/.test(value)) return;
+                      field.onChange(value);
+                    }}
                   />
-                  {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                  {fieldState.invalid && (
+                    <FieldError errors={[fieldState.error]} />
+                  )}
                 </Field>
               )}
             />
@@ -126,15 +168,19 @@ const Kyc = () => {
           {isBusinessAccount && (
             <>
               <Controller
-                control={form.control}
+                control={businessForm.control}
                 name="companyName"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name} className="text-m-medium text-brand-800">
+                    <FieldLabel
+                      htmlFor={field.name}
+                      className="text-m-medium text-brand-800"
+                    >
                       Company / Organization Name
                     </FieldLabel>
                     <Input
                       {...field}
+                      autoComplete="off"
                       id={field.name}
                       type="text"
                       aria-invalid={fieldState.invalid}
@@ -142,21 +188,27 @@ const Kyc = () => {
                       placeholder="Enter your company or organization name"
                       disabled={isPending || kyc?.status === "VERIFIED"}
                     />
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />
               <Controller
-                control={form.control}
+                control={businessForm.control}
                 name="rcNumber"
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name} className="text-m-medium text-brand-800">
+                    <FieldLabel
+                      htmlFor={field.name}
+                      className="text-m-medium text-brand-800"
+                    >
                       Registration Certificate Number (RC)
                     </FieldLabel>
                     <Input
                       {...field}
                       id={field.name}
+                      autoComplete="off"
                       type="text"
                       aria-invalid={fieldState.invalid}
                       className="h-11.25! md:h-14!"
@@ -164,10 +216,11 @@ const Kyc = () => {
                       disabled={isPending || kyc?.status === "VERIFIED"}
                     />
                     <p className="text-sm text-muted-foreground">
-                      You can find a Nigerian company&apos;s Registration Certificate (RC) number{" "}
+                      You can find a Nigerian company&apos;s Registration
+                      Certificate (RC) number{" "}
                       <strong>
-                        on its official Corporate Affairs Commission (CAC) documents or by
-                        searching the{" "}
+                        on its official Corporate Affairs Commission (CAC)
+                        documents or by searching the{" "}
                       </strong>
                       <a
                         href="https://icrp.cac.gov.ng/public-search/"
@@ -179,7 +232,9 @@ const Kyc = () => {
                       </a>
                       <strong> portal</strong>.
                     </p>
-                    {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
                   </Field>
                 )}
               />

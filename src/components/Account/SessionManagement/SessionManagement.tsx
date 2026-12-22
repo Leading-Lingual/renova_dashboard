@@ -54,7 +54,7 @@ const SessionManagement = () => {
   return (
     <div className="flex flex-col gap-10 flex-1">
       <Heading
-        title="Session Managment"
+        title="Session Management"
         subtitle="Manage your login sessions"
       />
       <SectionCard

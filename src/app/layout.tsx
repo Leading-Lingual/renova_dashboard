@@ -9,8 +9,12 @@ const satoshi = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Renova",
-  description: "",
+  title: {
+    default: "Renova - Recycle for a better future",
+    template: "%s - Renova",
+  },
+  description:
+    "Renova connects people and businesses to recycling, reusable materials, and a more sustainable future across Africa.",
 };
 
 export default function RootLayout({

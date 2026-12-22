@@ -12,7 +12,7 @@ import WhyRenova from "@/components/Landing_page/WhyRenova";
 
 export default function Home() {
   return (
-    <main className="h-full w-full overflow-auto">
+    <main id="top" className="h-full w-full overflow-auto motion-safe:scroll-smooth">
       <Nav />
       <Hero />
       <ValuePreposition />

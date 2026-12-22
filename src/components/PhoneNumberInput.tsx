@@ -33,8 +33,9 @@ interface PhoneNumberInputProps extends Omit<
   defaultCountry?: CountryCode;
   invalid?: boolean;
   placeholder?: string;
-  flagContainerClassName?:string
-  phoneInputClassName?:string
+  flagContainerClassName?: string;
+  phoneInputClassName?: string;
+  disabledCountryCode?: boolean;
 }
 
 const PhoneNumberInput = forwardRef<HTMLInputElement, PhoneNumberInputProps>(
@@ -49,6 +50,7 @@ const PhoneNumberInput = forwardRef<HTMLInputElement, PhoneNumberInputProps>(
       placeholder,
       phoneInputClassName,
       flagContainerClassName,
+      disabledCountryCode,
       ...props
     },
     ref,
@@ -117,10 +119,14 @@ const PhoneNumberInput = forwardRef<HTMLInputElement, PhoneNumberInputProps>(
           </FieldLabel>
 
           {/* Country */}
-          <Select value={country} onValueChange={handleCountryChange}>
+          <Select
+            disabled={disabledCountryCode}
+            value={country}
+            onValueChange={handleCountryChange}
+          >
             <SelectTrigger
               className={`h-14! w-full shrink-0 rounded-[12px] px-3 border-black-200! ${flagContainerClassName}`}
-              aria-invalid={invalid}
+              aria-invalid={disabledCountryCode ? false : invalid}
             >
               <div className="flex w-full items-center gap-2">
                 {Flag && (
@@ -133,7 +139,6 @@ const PhoneNumberInput = forwardRef<HTMLInputElement, PhoneNumberInputProps>(
                 <span className="text-m text-black-500">
                   +{countryCallingCode}
                 </span>
-
               </div>
             </SelectTrigger>
 
@@ -174,7 +179,10 @@ const PhoneNumberInput = forwardRef<HTMLInputElement, PhoneNumberInputProps>(
           >
             Phone Number
           </FieldLabel>
-          <InputGroup className={`h-14 min-w-0 flex-1 ${phoneInputClassName}`} data-invalid={invalid}>
+          <InputGroup
+            className={`h-14 min-w-0 flex-1 ${phoneInputClassName}`}
+            data-invalid={invalid}
+          >
             <InputGroupAddon>
               <PhoneFilledIcon className="size-6 rotate-90" />
             </InputGroupAddon>

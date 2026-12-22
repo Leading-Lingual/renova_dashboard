@@ -67,10 +67,10 @@ const LoginPage = () => {
   return (
     <AuthWrapper
       text="Let’s Go Again"
-      subtext="Sign in and keep earning rewards with every recycle. see your progress, rewards, new opportunities and make a difference."
+      subtext="Sign in and keep earning rewards with every recycle. See your progress, rewards, new opportunities and make a difference."
     >
-      <div className="flex bg-white md:rounded-2xl md:px-18.75 md:py-[92.5px] justify-center-safe w-full gap-6 md:gap-11 flex-col h-full overflow-auto no-scrollbar">
-        <div className="flex flex-col gap-6">
+      <div className="flex  md:rounded-2xl bg-white h-full  overflow-hidden">
+        <div className="flex flex-col md:px-18.75 md:py-[92.5px] justify-center-safe w-full gap-6 md:gap-11  md:overflow-y-auto">
           <FormHeader
             title="Welcome back"
             subtitle="Sign in to track and manage your waste operations."
@@ -89,6 +89,7 @@ const LoginPage = () => {
           <form
             onSubmit={form.handleSubmit(onSubmit)}
             className="flex flex-col gap-6"
+            noValidate
           >
             <Controller
               control={form.control}

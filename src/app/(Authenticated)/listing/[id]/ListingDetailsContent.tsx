@@ -5,7 +5,7 @@ import { statusVariant } from "@/components/Listing/ListingTableColumn";
 import Pill from "@/components/Pill";
 import { Button } from "@/components/ui/button";
 import { useWindowSize } from "@/hooks/useWindowSize";
-import { formatDecimal, formatText } from "@/lib/utils";
+import { formatAmount, formatDecimal, formatText } from "@/lib/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, X } from "lucide-react";
 import Image from "next/image";
@@ -27,6 +27,7 @@ import Payment24RegularIcon from "@iconify-react/fluent/payment-24-regular";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import Colon from "@iconify-react/keyline-icons/colon-sharp";
+import { KycReminderDialog } from "@/components/Account/KYC/KycReminderDialog";
 
 type detail = { title: string; value: ReactNode };
 
@@ -66,7 +67,13 @@ const ListingDetailsContent = ({
 
   const isInCart = cartData?.items.some((item) => item.listingId === listingId);
 
-  const { archive, restore, isAnyPending } = useListingActions();
+  const {
+    archive,
+    restore,
+    isAnyPending,
+    isKycDialogOpen,
+    setIsKycDialogOpen,
+  } = useListingActions();
 
   const details: detail[] = [
     {
@@ -74,17 +81,17 @@ const ListingDetailsContent = ({
       value: (
         <div className="flex flex-col gap-1 text-end">
           <p className="text-m-bold">
-            &#x20A6; {formatDecimal(data?.estimatedTotal ?? "")}
+            &#x20A6; {formatAmount(data?.estimatedTotal ?? "")}
           </p>
           <p className="text-s">
-            {formatDecimal(data?.pricePerKg ?? "")} per KG
+            {formatAmount(data?.pricePerKg ?? "")} per KG
           </p>
         </div>
       ),
     },
     {
       title: "Quantity",
-      value: formatDecimal(data?.quantityKg ?? ""),
+      value: `${formatDecimal(data?.quantityKg ?? "")} KG`,
     },
     {
       title: "Listed on",
@@ -106,6 +113,11 @@ const ListingDetailsContent = ({
   ];
 
   return (
+    <>
+      <KycReminderDialog
+        open={isKycDialogOpen}
+        onOpenChange={setIsKycDialogOpen}
+      />
     <div className="flex h-full w-full flex-col gap-4 overflow-auto px-6 py-6 md:gap-6 md:px-8">
       {isMobile && (
         <ArrowLeft
@@ -389,6 +401,7 @@ const ListingDetailsContent = ({
         ) : null}
       </div>
     </div>
+    </>
   );
 };
 
