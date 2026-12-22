@@ -25,6 +25,7 @@ import { addToCartMutation } from "@/actions/cart/cart.mutation";
 import { toast } from "sonner";
 import Payment24RegularIcon from "@iconify-react/fluent/payment-24-regular";
 import { KycReminderDialog } from "@/components/Account/KYC/KycReminderDialog";
+import { useKycActionGate } from "@/hooks/useKycActionGate";
 
 type detail = { title: string; value: ReactNode };
 
@@ -41,6 +42,7 @@ const ListingDetailsContent = ({
   const router = useRouter();
   const { save, unSave } = useListingActions();
   const setBuyNowItem = useBuyNowStore((state) => state.setBuyNowItem);
+  const { isKycDialogOpen: isBuyNowKycDialogOpen, setIsKycDialogOpen: setBuyNowKycDialogOpen, runIfKycVerified } = useKycActionGate();
 
   const { data, isPending, error } = useQuery(
     isMarketPlace
@@ -114,6 +116,10 @@ const ListingDetailsContent = ({
       <KycReminderDialog
         open={isKycDialogOpen}
         onOpenChange={setIsKycDialogOpen}
+      />
+      <KycReminderDialog
+        open={isBuyNowKycDialogOpen}
+        onOpenChange={setBuyNowKycDialogOpen}
       />
     <div className="flex h-full w-full flex-col gap-4 overflow-auto px-6 py-6 md:gap-6 md:px-8">
       {isMobile && (
@@ -283,10 +289,10 @@ const ListingDetailsContent = ({
                   </Button>
                   <Button
                     className="flex-1 h-12!"
-                    onClick={() => {
+                    onClick={() => runIfKycVerified(() => {
                       setBuyNowItem(data);
                       router.push("/checkout?how=buynow");
-                    }}
+                    })}
                   >
                     <Payment24RegularIcon />
                     Buy Now
