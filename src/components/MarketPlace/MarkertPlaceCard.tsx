@@ -83,7 +83,7 @@ const MarkertPlaceCard = ({ listing }: { listing: Listing }) => {
             <div className="flex gap-0.5 md:gap-1">
               <BaselineStarRateIcon className="size-4 text-accent-600" />
               <p className="text-2s-medium md:text-s md:font-bold text-black-400">
-                4.3
+                {listing.seller?.averageRating || "-"}
               </p>
             </div>
           </div>
