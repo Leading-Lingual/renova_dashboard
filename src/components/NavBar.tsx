@@ -35,10 +35,10 @@ const NavBar = () => {
             <p className="text-heading-xs-semibold text-black-500">
               Welcome Back, {getFirstWord(data?.fullName ?? "")}!
             </p>
-            <div className="flex gap-1 items-center">
+            {/* <div className="flex gap-1 items-center">
               <BaselineStarRateIcon className="size-4 text-accent-600" />
               <p className="text-m-bold text-black-400">4.3</p>
-            </div>
+            </div> */}
           </div>
           <p className="text-s text-black-500">
             Let’s keep the planet clean and your impact growing

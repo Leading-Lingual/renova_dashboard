@@ -100,12 +100,12 @@ const Profile = () => {
     event.target.value = "";
     if (!file) return;
 
-    if (!["image/png", "image/jpeg"].includes(file.type)) {
-      toast.error("Choose a PNG or JPEG image");
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
+      toast.error("Choose a JPEG, PNG, or WebP image");
       return;
     }
     if (file.size > 10 * 1024 * 1024) {
-      toast.error("Image must be under 10 MB");
+      toast.error("Image must be 10 MB or smaller");
       return;
     }
 
@@ -157,7 +157,7 @@ const Profile = () => {
             <input
               ref={avatarInputRef}
               type="file"
-              accept="image/png,image/jpeg"
+              accept="image/jpeg,image/png,image/webp"
               className="sr-only"
               onChange={handleAvatarChange}
               disabled={isAvatarUploading || isAvatardeleting}
@@ -184,7 +184,7 @@ const Profile = () => {
             )}
           </div>
           <p className="text-black-400 text-s">
-            We support PNGs and JPEGs under 10 MB
+            JPEG, PNG, and WebP. Maximum size: 10 MB per image.
           </p>
         </div>
       </div>

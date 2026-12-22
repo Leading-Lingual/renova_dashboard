@@ -418,8 +418,12 @@ const SignupPage = () => {
             {isInitialStage && (
               <p className="text-m-medium">
                 By submitting, you have agreed to our{" "}
-                <span className="text-brand-500 ">Privacy Policy</span> and{" "}
-                <span className="text-brand-500 ">Terms</span>
+                <Link href="/privacy-policy" className="text-brand-500 underline underline-offset-2">
+                  Privacy Policy
+                </Link>{" "}and{" "}
+                <Link href="/terms-and-conditions" className="text-brand-500 underline underline-offset-2">
+                  Terms
+                </Link>
               </p>
             )}
           </div>

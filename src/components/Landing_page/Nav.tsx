@@ -8,8 +8,11 @@ import { useQuery } from "@tanstack/react-query";
 import { getUserProfile } from "@/actions/user/user.query";
 import { Loader2, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 export default function Nav() {
+  const pathname = usePathname();
+  const homePath = pathname === "/" ? "" : "/";
   const { data, isLoading } = useQuery(getUserProfile);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
@@ -48,13 +51,13 @@ export default function Nav() {
             />
           </Link>
           <div className="hidden items-center gap-10 text-base leading-6 md:flex">
-            <Link href="#home" className="font-bold tracking-button">
+            <Link href={`${homePath}#home`} className="font-bold tracking-button">
               Home
             </Link>
-            <Link href="#about" className="hover:text-product">
+            <Link href={`${homePath}#about`} className="hover:text-product">
               About
             </Link>
-            <Link href="#marketplace" className="hover:text-product">
+            <Link href={`${homePath}#marketplace`} className="hover:text-product">
               Recyclables
             </Link>
           </div>
@@ -89,13 +92,13 @@ export default function Nav() {
         </nav>
         {menuOpen && (
           <div id="landing-mobile-menu" className="absolute left-0 right-0 top-full z-50 flex flex-col gap-4 border-t border-black-50 bg-white px-6 py-5 shadow-lg sm:px-10 md:hidden">
-            <Link href="#top" onClick={closeMenu} className="font-bold tracking-button">
+            <Link href={`${homePath}#top`} onClick={closeMenu} className="font-bold tracking-button">
               Home
             </Link>
-            <Link href="#about" onClick={closeMenu} className="hover:text-product">
+            <Link href={`${homePath}#about`} onClick={closeMenu} className="hover:text-product">
               About
             </Link>
-            <Link href="#marketplace" onClick={closeMenu} className="hover:text-product">
+            <Link href={`${homePath}#marketplace`} onClick={closeMenu} className="hover:text-product">
               Recyclables
             </Link>
             {isLoading ? (
