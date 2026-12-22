@@ -194,7 +194,9 @@ const ListingDetailsContent = ({
                 <p className="text-m-medium">By {data.seller?.fullName}</p>
                 <div className="flex gap-1">
                   <BaselineStarRateIcon className="size-4 text-accent-600" />
-                  <p className="text-s font-bold text-black-400">4.3</p>
+                  <p className="text-s font-bold text-black-400">
+                    {data.seller?.averageRating || "-"}
+                  </p>
                 </div>
               </div>
             )}
