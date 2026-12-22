@@ -77,6 +77,26 @@ export interface Order {
   timeline: OrderTimeline[];
 }
 
+export interface CoordinationAddress {
+  country?: string | null;
+  state?: string | null;
+  formattedAddress?: string | null;
+}
+
+export interface CoordinationContact {
+  name: string;
+  phoneNumber: string | null;
+  addresses: CoordinationAddress[];
+}
+
+export interface LogisticsAgreement {
+  buyerConfirmedAt: string | null;
+  sellerConfirmedAt: string | null;
+  confirmedAt: string | null;
+  canConfirm: boolean;
+  counterparty: CoordinationContact;
+}
+
 export interface GetOrdersResponse {
   items: Order[];
   counts: OrderCount;

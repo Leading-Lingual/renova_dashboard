@@ -1,6 +1,6 @@
 import { apiClient } from "@/lib/api-client";
 import { queryOptions } from "@tanstack/react-query";
-import { GetOrdersResponse, Order, OrderStatus } from "@/types/orders.types";
+import { GetOrdersResponse, LogisticsAgreement, Order, OrderStatus } from "@/types/orders.types";
 
 export interface GetOrdersParams {
   role?: "BUYER" | "SELLER";
@@ -67,5 +67,16 @@ export const getOrderDetailQuery = (orderId: string) =>
   queryOptions({
     queryKey: ["orderDetail", orderId],
     queryFn: () => apiClient<Order>(`/v1/orders/${orderId}`),
+    enabled: !!orderId,
+  });
+
+export const getLogisticsAgreementQuery = (orderId: string) =>
+  queryOptions({
+    queryKey: ["logisticsAgreement", orderId],
+    queryFn: ({ signal }) =>
+      apiClient<LogisticsAgreement>(
+        `/v1/orders/${encodeURIComponent(orderId)}/logistics`,
+        { signal },
+      ),
     enabled: !!orderId,
   });

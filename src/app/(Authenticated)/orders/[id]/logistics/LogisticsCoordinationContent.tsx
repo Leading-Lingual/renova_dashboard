@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Clock3 } from "lucide-react";
-import { getOrderDetailQuery } from "@/actions/orders/orders.query";
+import { getLogisticsAgreementQuery, getOrderDetailQuery } from "@/actions/orders/orders.query";
+import { confirmLogisticsAgreementMutation } from "@/actions/orders/logistics.mutation";
+import { toast } from "sonner";
 import { getUser } from "@/actions/user/user.query";
 import { Button } from "@/components/ui/button";
 import Arrangement from "@/components/orders/Logistics/Arrangement";
@@ -32,22 +34,42 @@ export default function LogisticsCoordinationContent({
     isError: orderError,
   } = useQuery(getOrderDetailQuery(orderId));
   const {
+    data: agreement,
+    isPending: isAgreementPending,
+    isError: agreementError,
+  } = useQuery(getLogisticsAgreementQuery(orderId));
+  const confirmAgreementMutation = useMutation(confirmLogisticsAgreementMutation);
+  const {
     data: me,
     isPending: isUserPending,
     isError: userError,
   } = useQuery(getUser);
 
-  const loading = isOrderPending || isUserPending;
+  const loading = isOrderPending || isUserPending || isAgreementPending;
   const isBuyer = order?.buyer.id === me?.id;
-  const otherParty = isBuyer ? order?.seller : order?.buyer;
+  const otherParty = agreement?.counterparty ?? (isBuyer ? order?.seller : order?.buyer);
+  const otherPartyName = otherParty
+    ? "name" in otherParty
+      ? otherParty.name
+      : otherParty.fullName
+    : undefined;
   const address = isBuyer
-    ? order?.seller.location?.formattedAddress ||
+    ? agreement?.counterparty.addresses.map((item) => item.formattedAddress).filter(Boolean).join("\n") || order?.seller.location?.formattedAddress ||
       "Contact the seller to confirm the delivery address."
-    : order?.deliveryLocation?.formattedAddress ||
+    : agreement?.counterparty.addresses.map((item) => item.formattedAddress).filter(Boolean).join("\n") || order?.deliveryLocation?.formattedAddress ||
       "No delivery address has been provided.";
-  const confirmAgreement = () => {
-    if (!agreed) return;
-    setConfirmed(true);
+  const confirmAgreement = async () => {
+    if (!agreed || !agreement?.canConfirm || confirmAgreementMutation.isPending) return;
+    try {
+      await confirmAgreementMutation.mutateAsync(orderId);
+      setConfirmed(true);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Unable to confirm the logistics agreement. Please try again.",
+      );
+    }
   };
 
   return (
@@ -80,7 +102,7 @@ export default function LogisticsCoordinationContent({
           </div>
           <div className="h-52 animate-pulse rounded-lg border border-black-50 bg-black-50/40" />
         </div>
-      ) : orderError || userError || !order || !me ? (
+      ) : orderError || userError || agreementError || !order || !me || !agreement ? (
         <div className="text-danger-500" role="alert">
           Unable to load logistics details for this order.
         </div>
@@ -99,7 +121,7 @@ export default function LogisticsCoordinationContent({
             <InfoCard
               icon={<UserIcon />}
               label={isBuyer ? "Seller’s Name" : "Buyer’s Name"}
-              value={otherParty?.fullName || "Name unavailable"}
+              value={otherPartyName || "Name unavailable"}
             />
             <InfoCard
               icon={<PhoneIcon />}
@@ -107,7 +129,7 @@ export default function LogisticsCoordinationContent({
               value={otherParty?.phoneNumber || "Phone number unavailable"}
               href={
                 otherParty?.phoneNumber
-                  ? `tel:${otherParty.phoneNumber}`
+                    ? `tel:${otherParty.phoneNumber}`
                   : undefined
               }
             />
@@ -157,7 +179,7 @@ export default function LogisticsCoordinationContent({
                     onCheckedChange={(event) => setAgreed(event)}
                     className="size-8 border-black-100 rounded-md"
                   />
-                  <p className="text-sm">
+                    <p className="whitespace-pre-line text-sm">
                     I confirm that these arrangements have been agreed upon with
                     the {isBuyer ? "seller" : "buyer"}{" "}
                   </p>
@@ -168,11 +190,15 @@ export default function LogisticsCoordinationContent({
 
           <Button
             type="button"
-            disabled={!agreed}
+            disabled={!agreed || !agreement.canConfirm || confirmAgreementMutation.isPending}
             onClick={confirmAgreement}
             className="mx-auto h-14 w-full max-w-134.25 rounded-xl text-base font-bold"
           >
-            I Confirm Logistics Agreement
+            {confirmAgreementMutation.isPending
+              ? "Confirming…"
+              : agreement.canConfirm
+                ? "I Confirm Logistics Agreement"
+                : "Logistics Agreement Confirmed"}
           </Button>
 
           <LogisticsCoordinationSuccessDialog

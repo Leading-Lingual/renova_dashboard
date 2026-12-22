@@ -71,7 +71,7 @@ export const getListingColumns = () =>
 
     columnHelper.accessor("isSaved",{
       header: "Highest Bid",
-      cell:({row})=> <> &#x20A6; {formatNumber(formatDecimal(0))}</>
+      cell:({row})=> <> &#x20A6; {formatAmount(0)}</>
 
     }),
 
