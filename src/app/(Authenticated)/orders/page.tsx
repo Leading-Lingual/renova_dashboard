@@ -129,6 +129,8 @@ const OrdersPage = () => {
 
   const currentTabObject = ordersTabs.find((item) => item.key === orderTab);
 
+  console.log(orders)
+
   return (
     <div className="flex flex-col xl:flex-row  gap-6 xl:gap-11.5 px-6 py-2 md:px-8 md:py-4 h-full">
       {hasBoth && (

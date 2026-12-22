@@ -40,6 +40,7 @@ export type SellerDetails = {
   phoneNumber?: string;
   averageRating: string;
   reviewCount: number;
+  location?: Location;
 };
 export interface Listing {
   id: string;
