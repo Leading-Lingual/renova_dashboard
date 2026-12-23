@@ -1,5 +1,8 @@
 "use client";
-import { getOrderDetailQuery } from "@/actions/orders/orders.query";
+import {
+  getLogisticsAgreementQuery,
+  getOrderDetailQuery,
+} from "@/actions/orders/orders.query";
 import { getUser } from "@/actions/user/user.query";
 import Heading from "@/components/Heading";
 import OrderDetailCard from "@/components/orders/OrderDetailCard";
@@ -24,13 +27,19 @@ const OrderDetailsContent = ({ orderId }: { orderId: string }) => {
     error: userError,
     isPending: isUserPending,
   } = useQuery(getUser);
+
+  const { data: agreement, isPending: isAgreementPending } = useQuery(
+    getLogisticsAgreementQuery(orderId),
+  );
+
   const role = data?.buyer.id === me?.id ? "BUYER" : "SELLER";
   const progress =
     data?.status === "COMPLETED" ? 100 : data?.status === "PAID" ? 50 : 0;
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const isLogisticsCoordinated = searchParams.get("logisticsCoordinated") === "true";
+  const canConfirmlogistics = agreement?.canConfirm;
+
   return (
     <div className="flex h-full w-full flex-col gap-4 overflow-auto px-6 py-6 md:gap-6 md:px-8">
       <ArrowLeft
@@ -60,56 +69,86 @@ const OrderDetailsContent = ({ orderId }: { orderId: string }) => {
             </div>
             <div className="h-14 w-full shrink-0 animate-pulse rounded-xl bg-black-50 md:w-44" />
           </div>
-        ) : data?.status === "PAID" && (
-          <section className="flex flex-col items-start justify-between gap-5 rounded-lg border border-black-50 bg-[#f8f8f8] p-4 md:flex-row md:items-center">
-            <div className="flex items-start gap-4">
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-500">
-                <Check className="size-5 text-white" aria-hidden="true" />
-              </div>
-              <div className="flex flex-col gap-2">
-                <h2 className="text-base font-bold text-black-500">
-                  {role === "BUYER" ? "Payment Sent" : "Payment received"}
-                </h2>
-                {role === "BUYER" ? (
-                  <div className="max-w-182.25">
-                    <p className="text-sm text-black-500">
-                      Your payment for Order <strong>#{data.orderNumber}</strong> has been received by Renova. This payment does not cover logistics.
+        ) : (
+          data?.status === "PAID" && (
+            <section className="flex flex-col items-start justify-between gap-5 rounded-lg border border-black-50 bg-[#f8f8f8] p-4 md:flex-row md:items-center">
+              <div className="flex items-start gap-4">
+                <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-500">
+                  <Check className="size-5 text-white" aria-hidden="true" />
+                </div>
+                <div className="flex flex-col gap-2">
+                  <h2 className="text-base font-bold text-black-500">
+                    {role === "BUYER" ? "Payment Sent" : "Payment received"}
+                  </h2>
+                  {role === "BUYER" ? (
+                    <div
+                      className={`${!canConfirmlogistics ? "w-full" : "max-w-182.25"}`}
+                    >
+                      <p className="text-sm text-black-500">
+                        Your payment for Order{" "}
+                        <strong>#{data.orderNumber}</strong> has been received
+                        by Renova. This payment does not cover logistics.
+                      </p>
+                      <p className="text-sm text-black-500">
+                        Your funds are currently held securely by Renova and
+                        have not yet been released to the seller. Payment will
+                        only be released once the material has been delivered
+                        and you have confirmed receipt. Contact the seller to
+                        agree on pickup or delivery arrangements.
+                      </p>
+                      <p className="text-sm text-black-500">
+                        <strong>Important Information:</strong> Please confirm
+                        whether you have received the material within the
+                        specified confirmation period. If the seller confirms
+                        that the material has been sent or delivered but you
+                        fail to acknowledge receipt or report an issue within
+                        the given timeframe, Renova may proceed with releasing
+                        the payment to the seller.
+                      </p>
+                    </div>
+                  ) : (
+                    <p
+                      className={`text-sm text-black-500 ${!canConfirmlogistics ? "w-full" : "max-w-182.25"}`}
+                    >
+                      The buyer has successfully paid for this order. Payment
+                      does not cover logistics. Contact the buyer to agree on
+                      pickup or delivery arrangements. Your payment will be
+                      initiated after the buyer has received the material.
                     </p>
-                    <p className="text-sm text-black-500">
-                      Your funds are currently held securely by Renova and have not yet been released to the seller. Payment will only be released once the material has been delivered and you have confirmed receipt. Contact the seller to agree on pickup or delivery arrangements.
-                    </p>
-                    <p className="text-sm text-black-500">
-                      <strong>Important Information:</strong> Please confirm whether you have received the material within the specified confirmation period. If the seller confirms that the material has been sent or delivered but you fail to acknowledge receipt or report an issue within the given timeframe, Renova may proceed with releasing the payment to the seller.
-                    </p>
-                  </div>
-                ) : (
-                  <p className="text-sm text-black-500 max-w-182.25">
-                    The buyer has successfully paid for this order. Payment does
-                    not cover logistics. Contact the buyer to agree on pickup or
-                    delivery arrangements. Your payment will be initiated after
-                    the buyer has received the material.
+                  )}
+                  <p className="flex items-center gap-2 text-sm text-black-500">
+                    <CalendarDays
+                      className="size-5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    Confirmed on{" "}
+                    {dayjs(data.paidAt || data.updatedAt).format(
+                      "Do MMMM YYYY, h:mm A",
+                    )}
                   </p>
-                )}
-                <p className="flex items-center gap-2 text-sm text-black-500">
-                  <CalendarDays className="size-5 shrink-0" aria-hidden="true" />
-                  Confirmed on {dayjs(data.paidAt || data.updatedAt).format("Do MMMM YYYY, h:mm A")}
-                </p>
+                </div>
               </div>
-            </div>
-            <Button
-              type="button"
-              onClick={() => router.push(`/orders/${orderId}/logistics`)}
-              className="h-14 w-full rounded-xl px-4 text-base font-bold md:w-auto"
-            >
-              Coordinate Logistics
-            </Button>
-          </section>
+              {canConfirmlogistics && (
+                <Button
+                  disabled={isAgreementPending}
+                  type="button"
+                  onClick={() => router.push(`/orders/${orderId}/logistics`)}
+                  className="h-14 w-full rounded-xl px-4 text-base font-bold md:w-auto"
+                >
+                  Coordinate Logistics
+                </Button>
+              )}
+            </section>
+          )
         )}
-        {data && me && isLogisticsCoordinated && (
+        {data && me && !canConfirmlogistics && (
           <LogisticsConfirmedCard
             isBuyer={role === "BUYER"}
             orderNumber={data.orderNumber}
-            confirmedAt={searchParams.get("logisticsConfirmedAt") || new Date().toISOString()}
+            confirmedAt={
+              searchParams.get("logisticsConfirmedAt") ||
+              new Date().toISOString()
+            }
             onProceed={() => router.push(`/orders/${orderId}/verify`)}
           />
         )}
