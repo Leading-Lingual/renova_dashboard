@@ -74,7 +74,7 @@ const MarketPlaceNav = ({
       value: "PLASTIC_PET" as const,
     },
     {
-      text: "Plastic HDPE",
+      text: "plastic HDPE",
       value: "PLASTIC_HDPE" as const,
     },
     {
@@ -90,7 +90,7 @@ const MarketPlaceNav = ({
       value: "COPPER" as const,
     },
     {
-      text: "E-Waste",
+      text: "E waste",
       value: "E_WASTE" as const,
     },
     {

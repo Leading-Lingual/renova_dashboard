@@ -5,7 +5,7 @@ import dayjs from "dayjs";
 import LocationIcon from "@iconify-react/mi/location";
 
 import { Listing } from "@/types/listing.types";
-import { formatAmount, formatDecimal, formatText } from "@/lib/utils";
+import { formatAmount, formatDecimal, formatText, getMaterialTypeLabel } from "@/lib/utils";
 
 import Pill from "../Pill";
 import { DataTableFeatures } from "./data-table-features";
@@ -42,7 +42,7 @@ export const getListingColumns = () =>
             <div className="flex flex-col justify-center gap-2">
               <p className="text-m-bold">
                 {item.materialName ??
-                  `${formatText(item.materialType)} material`}
+                  `${getMaterialTypeLabel(item.materialType)} material`}
               </p>
 
               <p className="text-s">
@@ -66,7 +66,7 @@ export const getListingColumns = () =>
     columnHelper.accessor("materialType", {
       header: "Material Type",
 
-      cell: ({ row }) => formatText(row.original.materialType),
+      cell: ({ row }) => getMaterialTypeLabel(row.original.materialType),
     }),
 
     columnHelper.accessor("estimatedTotal", {

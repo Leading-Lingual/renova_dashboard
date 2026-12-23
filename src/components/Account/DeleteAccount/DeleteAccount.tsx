@@ -102,7 +102,7 @@ const DeleteAccount = () => {
             <li>You cannot undo the deletion once it has been processed.</li>
           </ul>
           <p className="">
-            To proceed with deleting your account, please enter your full name
+            To proceed with deleting your account, Please enter your full name
             exactly as it appears on your Renova profile, provide your password,
             and confirm that you understand the consequences of deleting your
             account.

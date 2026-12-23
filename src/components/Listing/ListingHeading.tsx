@@ -35,7 +35,7 @@ const ListingHeading = ({
               className="h-12 md:h-14 px-4! flex-1"
             >
               <Plus className="size-6" />
-              <p className="text-heading-xs-semibold">Create new listing</p>
+              <p className="text-heading-xs-semibold">Create New Listing</p>
             </Button>
           </div>
         )

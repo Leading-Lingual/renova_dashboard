@@ -5,7 +5,7 @@ import { statusVariant } from "@/components/Listing/ListingTableColumn";
 import Pill from "@/components/Pill";
 import { Button } from "@/components/ui/button";
 import { useWindowSize } from "@/hooks/useWindowSize";
-import { formatAmount, formatDecimal, formatText } from "@/lib/utils";
+import { formatAmount, formatDecimal, formatText, getMaterialTypeLabel } from "@/lib/utils";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Loader2, X } from "lucide-react";
 import Image from "next/image";
@@ -103,7 +103,7 @@ const ListingDetailsContent = ({
     },
     {
       title: "Material Type",
-      value: formatText(data?.materialType ?? ""),
+      value: data?.materialType ? getMaterialTypeLabel(data.materialType) : "",
     },
     {
       title: "Delivery Type",
@@ -237,7 +237,7 @@ const ListingDetailsContent = ({
                     <div className="flex flex-col justify-center gap-2">
                       <p className="text-m-bold">
                         {data.materialName ??
-                          `${formatText(data.materialType)} material`}
+                          `${getMaterialTypeLabel(data.materialType)} material`}
                       </p>
 
                       <p className="text-s">

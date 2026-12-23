@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import type { MaterialType } from "@/types/listing.types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -88,6 +89,20 @@ export const formatText = (value: string) =>
     .toLowerCase()
     .replace(/_/g, " ")
     .replace(/^./, (char) => char.toUpperCase());
+
+const materialTypeLabels: Record<MaterialType, string> = {
+  PLASTIC_PET: "Plastic PET",
+  PLASTIC_HDPE: "plastic HDPE",
+  IRON: "Iron",
+  ALUMINIUM: "Aluminium",
+  COPPER: "Copper",
+  E_WASTE: "E waste",
+  GLASS: "Glass",
+  PAPER: "Paper",
+};
+
+export const getMaterialTypeLabel = (materialType: string): string =>
+  materialTypeLabels[materialType as MaterialType] ?? formatText(materialType);
 
 export const formatNumber = (num: number | string) => {
   const toString = String(num);

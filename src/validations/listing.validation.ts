@@ -40,7 +40,7 @@ export const listingSchema = object({
         ),
       "Images must be JPEG, PNG, or WebP",
     ),
-  currency: string().min(1, "please select a currency"),
+  currency: string().min(1, "Please select a currency"),
   unit: string().min(1, "Please select a unit"),
 
   phoneNumber: string().optional(),
