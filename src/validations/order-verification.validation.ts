@@ -9,9 +9,8 @@ export const orderVerificationSchema = z
     evidence: z.array(z.instanceof(File)),
     message: z.string().max(1000, "Message must be 1000 characters or fewer."),
     confirmed: z.boolean(),
-    receivedFullQuantity: optionalAnswer,
     quantityReceived: z.number().optional(),
-    materialCondition: z.enum(["good", "acceptable", "damaged"]).optional(),
+    materialCondition: z.enum(["good", "fair", "poor", "contaminated", "damaged"]).optional(),
     handedOver: optionalAnswer,
     quantityHandedOver: z.number().optional(),
     recipient: z.enum(["buyer", "representative", "nobody"]).optional(),
@@ -29,19 +28,24 @@ export const orderVerificationSchema = z
     }
 
     if (values.role === "BUYER") {
-      requireAnswer(values.receivedFullQuantity, "receivedFullQuantity", "Choose whether you received the full quantity.");
-      if (values.quantityReceived === undefined || values.quantityReceived <= 0) {
+      if (values.quantityReceived === undefined || values.quantityReceived < 0) {
         context.addIssue({ code: "custom", path: ["quantityReceived"], message: "Enter the quantity received." });
       }
-      requireAnswer(values.materialCondition, "materialCondition", "Select the material condition.");
+      if (values.quantityReceived > 0) {
+        requireAnswer(values.materialMatches, "materialMatches", "Choose whether the material matches the order.");
+        requireAnswer(values.materialCondition, "materialCondition", "Select the material condition.");
+      }
       return;
     }
 
     requireAnswer(values.handedOver, "handedOver", "Choose whether the materials were handed over.");
-    if (values.quantityHandedOver === undefined || values.quantityHandedOver <= 0) {
+    if (values.quantityHandedOver === undefined || values.quantityHandedOver < 0) {
       context.addIssue({ code: "custom", path: ["quantityHandedOver"], message: "Enter the quantity handed over." });
     }
     requireAnswer(values.recipient, "recipient", "Choose who received the materials.");
+    if (values.handedOver === "yes" && values.quantityHandedOver === 0) {
+      context.addIssue({ code: "custom", path: ["quantityHandedOver"], message: "Enter the quantity handed over." });
+    }
   });
 
 export type OrderVerificationFormValues = z.infer<typeof orderVerificationSchema>;

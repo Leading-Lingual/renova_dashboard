@@ -9,12 +9,14 @@ interface VerificationEvidenceSectionProps<T extends FieldValues> {
   control: Control<T>;
   name: FieldPath<T>;
   isBuyer: boolean;
+  disabled?: boolean;
 }
 
 export default function VerificationEvidenceSection<T extends FieldValues>({
   control,
   name,
   isBuyer,
+  disabled = false,
 }: VerificationEvidenceSectionProps<T>) {
   const inputId = "verification-evidence-upload";
 
@@ -29,7 +31,7 @@ export default function VerificationEvidenceSection<T extends FieldValues>({
         render={({ field, fieldState }) => (
           <Field data-invalid={fieldState.invalid}>
             <FieldLabel htmlFor={inputId} className="text-m-medium text-brand-800">Picture</FieldLabel>
-            <label htmlFor={inputId} className="flex min-h-28 cursor-pointer flex-col items-center justify-center gap-2 rounded-[8px] border border-black-200 px-4 py-5 text-center text-black-500 hover:bg-black-50/40">
+            <label htmlFor={inputId} className={`flex min-h-28 flex-col items-center justify-center gap-2 rounded-[8px] border border-black-200 px-4 py-5 text-center text-black-500 ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:bg-black-50/40"}`}>
               <PictureOutlined className="size-5 md:size-6" aria-hidden="true" />
               <span className="text-s font-bold md:text-sm">Upload {isBuyer ? "Material" : "Handover"} Pictures</span>
               <span className="text-s text-black-500 md:text-sm">Add pictures of the materials and {isBuyer ? "their condition" : "handover"}.</span>
@@ -39,9 +41,27 @@ export default function VerificationEvidenceSection<T extends FieldValues>({
               name={field.name}
               type="file"
               accept="image/*"
+              disabled={disabled}
               multiple
               className="hidden"
-              onChange={(event) => field.onChange(Array.from(event.target.files ?? []))}
+              onChange={(event) => {
+                const selectedFiles = Array.from(event.target.files ?? []);
+                const existingFiles = Array.isArray(field.value)
+                  ? (field.value as File[])
+                  : [];
+                const newFiles = selectedFiles.filter(
+                  (selected) =>
+                    !existingFiles.some(
+                      (existing) =>
+                        existing.name === selected.name &&
+                        existing.size === selected.size &&
+                        existing.lastModified === selected.lastModified,
+                    ),
+                );
+                field.onChange([...existingFiles, ...newFiles]);
+                // Let the same file be selected again after it has been removed.
+                event.target.value = "";
+              }}
             />
             {Array.isArray(field.value) && field.value.length > 0 && (
               <div className="flex flex-col gap-2">
@@ -70,6 +90,7 @@ export default function VerificationEvidenceSection<T extends FieldValues>({
                     </span>
                     <Button
                       type="button"
+                      disabled={disabled}
                       variant="ghost"
                       size="icon-sm"
                       aria-label={`Remove ${file.name}`}

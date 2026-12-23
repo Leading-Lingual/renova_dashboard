@@ -7,6 +7,7 @@ interface VerificationChoiceProps<T extends FieldValues> {
   name: FieldPath<T>;
   options: { value: string; label: string }[];
   columns?: 2 | 3;
+  disabled?: boolean;
 }
 
 export default function VerificationChoice<T extends FieldValues>({
@@ -14,6 +15,7 @@ export default function VerificationChoice<T extends FieldValues>({
   name,
   options,
   columns = 2,
+  disabled = false,
 }: VerificationChoiceProps<T>) {
   return (
     <Controller
@@ -22,6 +24,7 @@ export default function VerificationChoice<T extends FieldValues>({
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <RadioGroup
+            disabled={disabled}
             value={field.value ?? ""}
             onValueChange={field.onChange}
             onBlur={field.onBlur}
@@ -32,11 +35,12 @@ export default function VerificationChoice<T extends FieldValues>({
               <label
                 key={option.value}
                 htmlFor={`${field.name}-${option.value}`}
-                className="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] border border-black-50 p-2.5 text-black-500 md:gap-3 md:p-3"
+                className={`flex w-full items-center gap-2.5 rounded-[8px] border border-black-50 p-2.5 text-black-500 md:gap-3 md:p-3 ${disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"}`}
               >
                 <RadioGroupItem
                   id={`${field.name}-${option.value}`}
                   value={option.value}
+                  disabled={disabled}
                   className="size-5 border-4 md:size-6"
                 />
                 <span className="text-s md:text-sm">{option.label}</span>

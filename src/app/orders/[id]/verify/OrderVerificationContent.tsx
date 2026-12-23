@@ -1,12 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import Flag from "@iconify-react/ant-design/flag-outlined";
-import { getOrderDetailQuery } from "@/actions/orders/orders.query";
+import {
+  getLogisticsItemQuery,
+  getOrderDetailQuery,
+} from "@/actions/orders/orders.query";
+import {
+  submitBuyerVerificationMutation,
+  submitSellerHandoverMutation,
+} from "@/actions/orders/fulfilment.mutation";
 import { getUser } from "@/actions/user/user.query";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -38,6 +45,9 @@ export default function OrderVerificationContent({
   orderId: string;
 }) {
   const router = useRouter();
+  const queryClient = useQueryClient();
+  const sellerHandover = useMutation(submitSellerHandoverMutation);
+  const buyerVerification = useMutation(submitBuyerVerificationMutation);
   const {
     data: order,
     isPending: orderPending,
@@ -49,6 +59,19 @@ export default function OrderVerificationContent({
     isError: userError,
   } = useQuery(getUser);
   const isBuyer = order?.buyer.id === me?.id;
+  const logisticsItemQueries = useQueries({
+    queries: (isBuyer ? (order?.items ?? []) : []).map((item) =>
+      getLogisticsItemQuery(orderId, item.listingId),
+    ),
+  });
+  const canVerifyReceipt =
+    !isBuyer ||
+    (logisticsItemQueries.length > 0 &&
+      logisticsItemQueries.every((query) => query.data?.canVerifyReceipt === true));
+  const isCheckingReceipt =
+    isBuyer && logisticsItemQueries.some((query) => query.isPending);
+  const blockBuyerVerification =
+    isBuyer && (!canVerifyReceipt || isCheckingReceipt);
   const roleLoaded = Boolean(order && me);
   const form = useForm<OrderVerificationFormValues>({
     resolver: zodResolver(orderVerificationSchema),
@@ -58,7 +81,6 @@ export default function OrderVerificationContent({
       evidence: [],
       message: "",
       confirmed: false,
-      receivedFullQuantity: undefined,
       quantityReceived: 0,
       materialCondition: undefined,
       handedOver: undefined,
@@ -67,10 +89,49 @@ export default function OrderVerificationContent({
     },
   });
 
-  const onSubmit = (values: OrderVerificationFormValues) => {
-    toast.success(
-      `${values.role === "BUYER" ? "Material verification" : "Fulfillment"} details captured for this session.`,
-    );
+  const onSubmit = async (values: OrderVerificationFormValues) => {
+    try {
+      if (isBuyer) {
+        const received = (values.quantityReceived ?? 0) > 0;
+        const updatedOrder = await buyerVerification.mutateAsync({
+          orderId,
+          images: values.evidence,
+          report: {
+            kind: "BUYER_VERIFICATION",
+            received,
+            ...(received ? {
+              materialMatches: values.materialMatches === "yes",
+              condition: values.materialCondition?.toUpperCase() as "GOOD" | "FAIR" | "POOR" | "CONTAMINATED" | "DAMAGED",
+            } : {}),
+            quantityKg: received ? values.quantityReceived! : 0,
+            ...(values.message.trim() ? { notes: values.message.trim() } : {}),
+          },
+        });
+        queryClient.setQueryData(["orderDetail", orderId], updatedOrder);
+      } else {
+        const handedOver = values.handedOver === "yes";
+        const updatedOrder = await sellerHandover.mutateAsync({
+          orderId,
+          images: values.evidence,
+          report: {
+            kind: "SELLER_HANDOVER",
+            handedOver,
+            ...(handedOver ? { materialMatches: values.materialMatches === "yes" } : {}),
+            quantityKg: handedOver ? values.quantityHandedOver! : 0,
+            recipient: handedOver
+              ? values.recipient === "buyer" ? "BUYER" : "AUTHORIZED_REPRESENTATIVE"
+              : "NOBODY",
+            accurate: values.confirmed,
+            ...(values.message.trim() ? { notes: values.message.trim() } : {}),
+          },
+        });
+        queryClient.setQueryData(["orderDetail", orderId], updatedOrder);
+      }
+      toast.success(isBuyer ? "Material verification submitted." : "Handover submitted.");
+      router.back();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Unable to submit. Please try again.");
+    }
   };
 
   return (
@@ -79,7 +140,7 @@ export default function OrderVerificationContent({
         <Image
           alt="Renova Africa"
           src={WhiteLogo}
-          className="absolute left-6 top-5 hidden h-13 w-34.75 md:left-20 md:block"
+          className="absolute left-6 top-5 hidden h-13 w-34.75 md:left-20 lg:block"
         />
         <div className="flex w-full justify-center p-6 text-center">
           <Heading
@@ -144,6 +205,11 @@ export default function OrderVerificationContent({
               onSubmit={form.handleSubmit(onSubmit)}
               className="flex flex-col gap-5"
             >
+              {isBuyer && !canVerifyReceipt && !isCheckingReceipt && (
+                <p className="text-sm font-bold text-brand-500" role="status">
+                  Waiting for seller to confirm handover.
+                </p>
+              )}
               <VerificationSection title="Material Preparation">
                 {isBuyer ? (
                   <div className="flex flex-col gap-2">
@@ -153,6 +219,7 @@ export default function OrderVerificationContent({
                     <VerificationChoice
                       control={form.control}
                       name="materialMatches"
+                      disabled={blockBuyerVerification}
                       options={[
                         {
                           value: "yes",
@@ -177,6 +244,7 @@ export default function OrderVerificationContent({
                       render={({ field }) => (
                         <Checkbox
                           checked={field.value === "yes" ? true : false}
+                          disabled={blockBuyerVerification}
                           onBlur={field.onBlur}
                           onCheckedChange={(checked) =>
                             field.onChange(checked ? "yes":"no")
@@ -193,17 +261,6 @@ export default function OrderVerificationContent({
               {isBuyer ? (
                 <VerificationSection title="Quantity Verification & Material Condition">
                   <div className="flex flex-col gap-2">
-                    <p className="text-sm text-black-400">
-                      Have you received the full quantity ordered?
-                    </p>
-                    <VerificationChoice
-                      control={form.control}
-                      name="receivedFullQuantity"
-                      options={[
-                        { value: "yes", label: "Yes" },
-                        { value: "no", label: "No" },
-                      ]}
-                    />
                   </div>
                   <div className="flex flex-col gap-4 md:flex-row md:gap-12">
                     <Field
@@ -225,6 +282,7 @@ export default function OrderVerificationContent({
                           <>
                             <Input
                               id="quantity-received"
+                              disabled={blockBuyerVerification}
                               type="text"
                               inputMode="numeric"
                               placeholder="0"
@@ -273,6 +331,7 @@ export default function OrderVerificationContent({
                         render={({ field, fieldState }) => (
                           <>
                             <Select
+                              disabled={blockBuyerVerification}
                               value={field.value}
                               onValueChange={field.onChange}
                             >
@@ -292,10 +351,10 @@ export default function OrderVerificationContent({
                               </SelectTrigger>
                               <SelectContent>
                                 <SelectItem value="good">Good</SelectItem>
-                                <SelectItem value="acceptable">
-                                  Acceptable
-                                </SelectItem>
-                                <SelectItem value="damaged">Damaged</SelectItem>
+                              <SelectItem value="fair">Fair</SelectItem>
+                              <SelectItem value="poor">Poor</SelectItem>
+                              <SelectItem value="contaminated">Contaminated</SelectItem>
+                              <SelectItem value="damaged">Damaged</SelectItem>
                               </SelectContent>
                             </Select>
                             {fieldState.invalid && (
@@ -313,8 +372,8 @@ export default function OrderVerificationContent({
                   description="Have you handed over the materials to the buyer?"
                 >
                   <VerificationChoice
-                    control={form.control}
-                    name="handedOver"
+                      control={form.control}
+                      name="handedOver"
                     options={[
                       {
                         value: "yes",
@@ -376,9 +435,10 @@ export default function OrderVerificationContent({
                     <legend className="mb-2 text-m-medium text-brand-800">
                       Who received the materials?
                     </legend>
-                    <VerificationChoice
-                      control={form.control}
-                      name="recipient"
+                      <VerificationChoice
+                        control={form.control}
+                        name="recipient"
+                        disabled={blockBuyerVerification}
                       columns={3}
                       options={[
                         { value: "buyer", label: "Buyer" },
@@ -397,6 +457,7 @@ export default function OrderVerificationContent({
                 control={form.control}
                 name="evidence"
                 isBuyer={isBuyer}
+                disabled={blockBuyerVerification}
               />
 
               <VerificationSection
@@ -417,6 +478,7 @@ export default function OrderVerificationContent({
                       <>
                         <Textarea
                           {...field}
+                          disabled={blockBuyerVerification}
                           id="verification-message"
                           placeholder="Message"
                           className="min-h-26 border-black-200!"
@@ -437,6 +499,7 @@ export default function OrderVerificationContent({
                   render={({ field }) => (
                     <Checkbox
                       checked={field.value}
+                      disabled={blockBuyerVerification}
                       onBlur={field.onBlur}
                       onCheckedChange={(checked) =>
                         field.onChange(checked === true)
@@ -466,10 +529,15 @@ export default function OrderVerificationContent({
                 </Button>
                 <Button
                   type="submit"
-                  disabled={form.formState.isSubmitting}
+                  disabled={
+                    form.formState.isSubmitting ||
+                    sellerHandover.isPending ||
+                    buyerVerification.isPending ||
+                    blockBuyerVerification
+                  }
                   className="h-12 w-full font-bold md:h-14! md:flex-1"
                 >
-                  Submit {isBuyer ? "Material Verification" : "Fulfillment"}
+                  {sellerHandover.isPending || buyerVerification.isPending ? "Submitting…" : `Submit ${isBuyer ? "Material Verification" : "Fulfilment"}`}
                 </Button>
               </div>
             </form>

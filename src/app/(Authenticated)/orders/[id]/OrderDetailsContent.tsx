@@ -2,6 +2,7 @@
 import {
   getLogisticsAgreementQuery,
   getOrderDetailQuery,
+  getLogisticsItemQuery,
 } from "@/actions/orders/orders.query";
 import { getUser } from "@/actions/user/user.query";
 import Heading from "@/components/Heading";
@@ -11,12 +12,11 @@ import {
   ProgressLabel,
   ProgressValue,
 } from "@/components/ui/progress";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import dayjs from "dayjs";
-import { useSearchParams } from "next/navigation";
 import LogisticsConfirmedCard from "@/components/orders/Logistics/LogisticsConfirmedCard";
 import CalendarDays from "@iconify-react/akar-icons/calendar";
 
@@ -33,11 +33,20 @@ const OrderDetailsContent = ({ orderId }: { orderId: string }) => {
   );
 
   const role = data?.buyer.id === me?.id ? "BUYER" : "SELLER";
+  const logisticsItemQueries = useQueries({
+    queries: (role === "BUYER" ? (data?.items ?? []) : []).map((item) =>
+      getLogisticsItemQuery(orderId, item.listingId),
+    ),
+  });
+  const isCheckingReceipt = role === "BUYER" && logisticsItemQueries.some((query) => query.isPending);
+  const canVerifyReceipt =
+    role !== "BUYER" ||
+    (logisticsItemQueries.length > 0 &&
+      logisticsItemQueries.every((query) => query.data?.canVerifyReceipt === true));
   const progress =
     data?.status === "COMPLETED" ? 100 : data?.status === "PAID" ? 50 : 0;
 
   const router = useRouter();
-  const searchParams = useSearchParams();
   const canConfirmlogistics = agreement?.canConfirm;
 
   return (
@@ -145,11 +154,9 @@ const OrderDetailsContent = ({ orderId }: { orderId: string }) => {
           <LogisticsConfirmedCard
             isBuyer={role === "BUYER"}
             orderNumber={data.orderNumber}
-            confirmedAt={
-              searchParams.get("logisticsConfirmedAt") ||
-              new Date().toISOString()
-            }
             onProceed={() => router.push(`/orders/${orderId}/verify`)}
+            canVerifyReceipt={canVerifyReceipt}
+            isCheckingReceipt={isCheckingReceipt}
           />
         )}
         {data && data.items.length > 1 && (

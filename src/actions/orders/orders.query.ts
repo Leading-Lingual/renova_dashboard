@@ -80,3 +80,21 @@ export const getLogisticsAgreementQuery = (orderId: string) =>
       ),
     enabled: !!orderId,
   });
+
+export interface LogisticsItemStatus {
+  canVerifyReceipt: boolean;
+  [key: string]: unknown;
+}
+
+export const getLogisticsItemQuery = (orderId: string, itemId: string) =>
+  queryOptions({
+    queryKey: ["logisticsItem", orderId, itemId],
+    queryFn: ({ signal }) =>
+      apiClient<LogisticsItemStatus>(
+        `/v1/orders/${encodeURIComponent(orderId)}/logistics/items/${encodeURIComponent(itemId)}`,
+        { signal },
+      ),
+    enabled: Boolean(orderId && itemId),
+    staleTime: 0,
+    refetchOnMount: "always" as const,
+  });
