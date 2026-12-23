@@ -31,7 +31,7 @@ export const orderVerificationSchema = z
       if (values.quantityReceived === undefined || values.quantityReceived < 0) {
         context.addIssue({ code: "custom", path: ["quantityReceived"], message: "Enter the quantity received." });
       }
-      if (values.quantityReceived > 0) {
+      if ((values.quantityReceived ?? 0) > 0) {
         requireAnswer(values.materialMatches, "materialMatches", "Choose whether the material matches the order.");
         requireAnswer(values.materialCondition, "materialCondition", "Select the material condition.");
       }
